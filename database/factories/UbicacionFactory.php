@@ -18,12 +18,17 @@ class UbicacionFactory extends Factory
 
     public function definition(): array
     {
+        $estante = fake()->randomElement(['A', 'B', 'C', 'D', 'E']);
+        $nivel = (string) fake()->numberBetween(1, 4);
+        $casillero = sprintf('%02d', fake()->numberBetween(1, 4));
+
         return [
             'id_sucursal' => Sucursal::factory(),
-            'estante'     => fake()->randomElement(['A', 'B', 'C', 'D', 'E']),
-            'nivel'       => (string) fake()->numberBetween(1, 4),
-            'casillero'   => sprintf('%02d', fake()->numberBetween(1, 4)),
-            'estado'      => 'disponible',
+            'codigo' => sprintf('UBI-%s%s-%s-%s', $estante, $nivel, $casillero, strtoupper(fake()->unique()->bothify('###'))),
+            'estante' => $estante,
+            'nivel' => $nivel,
+            'casillero' => $casillero,
+            'estado' => 'disponible',
             'descripcion' => null,
         ];
     }

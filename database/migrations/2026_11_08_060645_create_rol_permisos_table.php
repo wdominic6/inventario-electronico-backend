@@ -11,7 +11,7 @@ return new class extends Migration
         Schema::create('rol_permisos', function (Blueprint $table) {
             $table->foreignId('id_rol')->constrained('roles', 'id_rol')->onDelete('cascade');
             $table->foreignId('id_permiso')->constrained('permisos', 'id_permiso')->onDelete('cascade');
-            
+
             $table->primary(['id_rol', 'id_permiso']);
         });
     }

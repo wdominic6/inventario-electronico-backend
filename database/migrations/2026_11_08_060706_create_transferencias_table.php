@@ -30,8 +30,8 @@ return new class extends Migration
             $table->index(['id_sucursal_destino', 'estado']);
         });
 
-        DB::statement("ALTER TABLE transferencias ADD CONSTRAINT chk_transferencia_sucursales_distintas CHECK (id_sucursal_origen <> id_sucursal_destino)");
-        DB::statement("ALTER TABLE transferencias ADD CONSTRAINT chk_transferencia_fechas CHECK (fecha_recepcion IS NULL OR fecha_despacho IS NULL OR fecha_recepcion >= fecha_despacho)");
+        DB::statement('ALTER TABLE transferencias ADD CONSTRAINT chk_transferencia_sucursales_distintas CHECK (id_sucursal_origen <> id_sucursal_destino)');
+        DB::statement('ALTER TABLE transferencias ADD CONSTRAINT chk_transferencia_fechas CHECK (fecha_recepcion IS NULL OR fecha_despacho IS NULL OR fecha_recepcion >= fecha_despacho)');
         DB::statement("ALTER TABLE transferencias ADD CONSTRAINT chk_transfer_estado CHECK (estado IN ('Pendiente', 'Aprobada', 'Rechazada', 'Cancelada'))");
         DB::statement("ALTER TABLE transferencias ADD CONSTRAINT chk_transfer_logistico CHECK (estado_logistico IN ('Sin Despachar', 'En Transito', 'Recibida Parcial', 'Recibida Completa'))");
     }

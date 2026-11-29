@@ -6,7 +6,7 @@ Desde la carpeta `infra`, levantar Docker y preparar los datos semilla:
 
 ```powershell
 docker compose up -d
-docker compose exec backend php artisan migrate:fresh --seed --env=testing
+docker compose exec backend php artisan migrate:fresh --seed
 ```
 
 En Postman importar:

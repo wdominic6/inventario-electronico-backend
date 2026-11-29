@@ -11,8 +11,11 @@ class Sucursal extends Model
     use HasFactory;
 
     protected $table = 'sucursales';
+
     protected $primaryKey = 'id_sucursal';
+
     public $timestamps = false;
+
     protected $fillable = ['codigo', 'nombre_sucursal', 'direccion', 'telefono', 'estado'];
 
     public function ubicaciones(): HasMany

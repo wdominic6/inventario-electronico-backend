@@ -8,7 +8,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 class Permiso extends Model
 {
     protected $table = 'permisos';
+
     protected $primaryKey = 'id_permiso';
+
     public $timestamps = false;
 
     protected $fillable = ['nombre_permiso', 'descripcion'];

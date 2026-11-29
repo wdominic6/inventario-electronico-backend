@@ -20,7 +20,7 @@ return new class extends Migration
             $table->index('id_producto');
         });
 
-        DB::statement("ALTER TABLE detalles_salida ADD CONSTRAINT chk_salida_cantidad_positiva CHECK (cantidad > 0)");
+        DB::statement('ALTER TABLE detalles_salida ADD CONSTRAINT chk_salida_cantidad_positiva CHECK (cantidad > 0)');
     }
 
     public function down(): void

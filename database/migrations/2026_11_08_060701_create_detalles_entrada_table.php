@@ -21,8 +21,8 @@ return new class extends Migration
             $table->index('id_producto');
         });
 
-        DB::statement("ALTER TABLE detalles_entrada ADD CONSTRAINT chk_cantidad_positiva CHECK (cantidad > 0)");
-        DB::statement("ALTER TABLE detalles_entrada ADD CONSTRAINT chk_costo_positivo CHECK (costo_unitario IS NULL OR costo_unitario >= 0)");
+        DB::statement('ALTER TABLE detalles_entrada ADD CONSTRAINT chk_cantidad_positiva CHECK (cantidad > 0)');
+        DB::statement('ALTER TABLE detalles_entrada ADD CONSTRAINT chk_costo_positivo CHECK (costo_unitario IS NULL OR costo_unitario >= 0)');
     }
 
     public function down(): void

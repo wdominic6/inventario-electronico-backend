@@ -13,6 +13,7 @@ class Producto extends Model
     use HasFactory;
 
     protected $table = 'productos';
+
     protected $primaryKey = 'id_producto';
 
     protected $fillable = [

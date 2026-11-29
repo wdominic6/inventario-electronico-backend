@@ -26,7 +26,7 @@ class FabricanteFactory extends Factory
         $nombre = fake()->unique()->randomElement(array_keys(self::FABRICANTES));
 
         return [
-            'nombre'      => $nombre,
+            'nombre' => $nombre,
             'pais_origen' => self::FABRICANTES[$nombre],
         ];
     }

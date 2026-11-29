@@ -1,0 +1,63 @@
+<?php
+
+return [
+    'accepted' => 'El campo :attribute debe ser aceptado.',
+    'after' => 'El campo :attribute debe ser una fecha posterior a :date.',
+    'after_or_equal' => 'El campo :attribute debe ser una fecha posterior o igual a :date.',
+    'array' => 'El campo :attribute debe ser un arreglo.',
+    'before' => 'El campo :attribute debe ser una fecha anterior a :date.',
+    'before_or_equal' => 'El campo :attribute debe ser una fecha anterior o igual a :date.',
+    'between' => [
+        'array' => 'El campo :attribute debe tener entre :min y :max elementos.',
+        'numeric' => 'El campo :attribute debe estar entre :min y :max.',
+        'string' => 'El campo :attribute debe tener entre :min y :max caracteres.',
+    ],
+    'boolean' => 'El campo :attribute debe ser verdadero o falso.',
+    'confirmed' => 'La confirmación de :attribute no coincide.',
+    'date' => 'El campo :attribute no es una fecha válida.',
+    'date_format' => 'El campo :attribute no corresponde al formato :format.',
+    'decimal' => 'El campo :attribute debe tener :decimal decimales.',
+    'different' => 'El campo :attribute y :other deben ser diferentes.',
+    'email' => 'El campo :attribute debe ser un correo electrónico válido.',
+    'exists' => 'El valor seleccionado para :attribute no existe.',
+    'gt' => [
+        'numeric' => 'El campo :attribute debe ser mayor que :value.',
+    ],
+    'gte' => [
+        'numeric' => 'El campo :attribute debe ser mayor o igual que :value.',
+    ],
+    'in' => 'El valor seleccionado para :attribute no es válido.',
+    'integer' => 'El campo :attribute debe ser un número entero.',
+    'max' => [
+        'array' => 'El campo :attribute no debe tener más de :max elementos.',
+        'numeric' => 'El campo :attribute no debe ser mayor que :max.',
+        'string' => 'El campo :attribute no debe tener más de :max caracteres.',
+    ],
+    'min' => [
+        'array' => 'El campo :attribute debe tener al menos :min elementos.',
+        'numeric' => 'El campo :attribute debe ser al menos :min.',
+        'string' => 'El campo :attribute debe tener al menos :min caracteres.',
+    ],
+    'nullable' => 'El campo :attribute puede ser nulo.',
+    'numeric' => 'El campo :attribute debe ser un número.',
+    'required' => 'El campo :attribute es obligatorio.',
+    'same' => 'Los campos :attribute y :other deben coincidir.',
+    'string' => 'El campo :attribute debe ser una cadena de texto.',
+    'unique' => 'El valor del campo :attribute ya está en uso.',
+
+    'attributes' => [
+        'branch_id' => 'sucursal',
+        'category_id' => 'categoría',
+        'date_from' => 'fecha inicial',
+        'date_to' => 'fecha final',
+        'email' => 'correo electrónico',
+        'location_id' => 'ubicación',
+        'only_available' => 'solo disponibles',
+        'password' => 'contraseña',
+        'per_page' => 'elementos por página',
+        'product_id' => 'producto',
+        'q' => 'criterio de búsqueda',
+        'quantity' => 'cantidad',
+        'severity' => 'severidad',
+    ],
+];

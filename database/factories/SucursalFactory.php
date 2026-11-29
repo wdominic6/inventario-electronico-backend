@@ -15,10 +15,11 @@ class SucursalFactory extends Factory
         $ciudad = fake()->randomElement(['Puno', 'Juliaca', 'Arequipa', 'Cusco', 'Tacna', 'Moquegua']);
 
         return [
-            'nombre_sucursal' => 'Sucursal ' . $ciudad,
-            'direccion'       => 'Av. ' . fake('es_ES')->lastName() . ' ' . fake()->numberBetween(100, 2000) . ', ' . $ciudad,
-            'telefono'        => fake()->numerify('+51 9## ### ###'),
-            'estado'          => 'activa',
+            'codigo' => 'SUC-'.strtoupper(fake()->unique()->bothify('???###')),
+            'nombre_sucursal' => 'Sucursal '.$ciudad,
+            'direccion' => 'Av. '.fake('es_ES')->lastName().' '.fake()->numberBetween(100, 2000).', '.$ciudad,
+            'telefono' => fake()->numerify('+51 9## ### ###'),
+            'estado' => 'activa',
         ];
     }
 }

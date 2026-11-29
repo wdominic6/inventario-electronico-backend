@@ -23,12 +23,12 @@ return new class extends Migration
 
             // FK Compuesta hacia ubicaciones para garantizar coincidencia de sucursal
             $table->foreign(['id_ubicacion', 'id_sucursal'])
-                  ->references(['id_ubicacion', 'id_sucursal'])
-                  ->on('ubicaciones')
-                  ->onDelete('cascade');
+                ->references(['id_ubicacion', 'id_sucursal'])
+                ->on('ubicaciones')
+                ->onDelete('cascade');
         });
 
-        DB::statement("ALTER TABLE stocks ADD CONSTRAINT chk_stock_no_negativo CHECK (cantidad >= 0)");
+        DB::statement('ALTER TABLE stocks ADD CONSTRAINT chk_stock_no_negativo CHECK (cantidad >= 0)');
     }
 
     public function down(): void

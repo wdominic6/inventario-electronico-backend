@@ -24,12 +24,12 @@ return new class extends Migration
             $table->unique(['id_transferencia', 'id_producto', 'id_ubicacion_origen'], 'uq_detalle_transfer_origen');
         });
 
-        DB::statement("ALTER TABLE detalles_transferencia ADD CONSTRAINT chk_transfer_cantidad_solicitada CHECK (cantidad_solicitada > 0)");
-        DB::statement("ALTER TABLE detalles_transferencia ADD CONSTRAINT chk_transfer_cantidad_enviada CHECK (cantidad_enviada >= 0)");
-        DB::statement("ALTER TABLE detalles_transferencia ADD CONSTRAINT chk_transfer_cantidad_recibida CHECK (cantidad_recibida >= 0)");
-        DB::statement("ALTER TABLE detalles_transferencia ADD CONSTRAINT chk_transfer_cantidad_diferencia CHECK (cantidad_diferencia >= 0)");
-        DB::statement("ALTER TABLE detalles_transferencia ADD CONSTRAINT chk_transfer_envio_menor_solicitud CHECK (cantidad_enviada <= cantidad_solicitada)");
-        DB::statement("ALTER TABLE detalles_transferencia ADD CONSTRAINT chk_transfer_recepcion_menor_envio CHECK (cantidad_recibida <= cantidad_enviada)");
+        DB::statement('ALTER TABLE detalles_transferencia ADD CONSTRAINT chk_transfer_cantidad_solicitada CHECK (cantidad_solicitada > 0)');
+        DB::statement('ALTER TABLE detalles_transferencia ADD CONSTRAINT chk_transfer_cantidad_enviada CHECK (cantidad_enviada >= 0)');
+        DB::statement('ALTER TABLE detalles_transferencia ADD CONSTRAINT chk_transfer_cantidad_recibida CHECK (cantidad_recibida >= 0)');
+        DB::statement('ALTER TABLE detalles_transferencia ADD CONSTRAINT chk_transfer_cantidad_diferencia CHECK (cantidad_diferencia >= 0)');
+        DB::statement('ALTER TABLE detalles_transferencia ADD CONSTRAINT chk_transfer_envio_menor_solicitud CHECK (cantidad_enviada <= cantidad_solicitada)');
+        DB::statement('ALTER TABLE detalles_transferencia ADD CONSTRAINT chk_transfer_recepcion_menor_envio CHECK (cantidad_recibida <= cantidad_enviada)');
     }
 
     public function down(): void

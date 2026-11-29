@@ -10,7 +10,9 @@ class Fabricante extends Model
     use HasFactory;
 
     protected $table = 'fabricantes';
+
     protected $primaryKey = 'id_fabricante';
+
     public $timestamps = false;
 
     protected $fillable = ['nombre', 'pais_origen'];

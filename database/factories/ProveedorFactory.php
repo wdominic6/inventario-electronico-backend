@@ -16,12 +16,12 @@ class ProveedorFactory extends Factory
 
         return [
             'razon_social' => $faker->company(),
-            'ruc'          => '20' . fake()->unique()->numerify('#########'),
-            'contacto'     => $faker->firstName() . ' ' . $faker->lastName(),
-            'telefono'     => fake()->numerify('+51 9## ### ###'),
-            'email'        => fake()->unique()->companyEmail(),
-            'direccion'    => 'Av. ' . $faker->lastName() . ' ' . fake()->numberBetween(100, 2000) . ', Lima',
-            'estado'       => 'activo',
+            'ruc' => '20'.fake()->unique()->numerify('#########'),
+            'contacto' => $faker->firstName().' '.$faker->lastName(),
+            'telefono' => fake()->numerify('+51 9## ### ###'),
+            'email' => fake()->unique()->companyEmail(),
+            'direccion' => 'Av. '.$faker->lastName().' '.fake()->numberBetween(100, 2000).', Lima',
+            'estado' => 'activo',
         ];
     }
 }

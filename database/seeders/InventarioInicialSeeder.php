@@ -38,11 +38,11 @@ class InventarioInicialSeeder extends Seeder
 
     /** código => [índice de sucursal => cantidad]; null = sin existencias (no hay fila en stocks). */
     private const EXCEPCIONES = [
-        'RES-CF-10K'        => [1 => 80],   // Juliaca: 80 <= 100  -> alerta
-        'PLA-RPI4-4GB'      => [1 => 2],    // Juliaca: 2 <= 5     -> alerta
+        'RES-CF-10K' => [1 => 80],   // Juliaca: 80 <= 100  -> alerta
+        'PLA-RPI4-4GB' => [1 => 2],    // Juliaca: 2 <= 5     -> alerta
         'MCU-ESP32-WROOM32' => [2 => 10],   // Arequipa: 10 <= 10  -> alerta (igual al mínimo)
-        'SEN-MQ2'           => [2 => 6],    // Arequipa: 6 <= 10   -> alerta
-        'MOD-RELE-5V-1CH'   => [2 => null], // Arequipa: sin stock -> alerta
+        'SEN-MQ2' => [2 => 6],    // Arequipa: 6 <= 10   -> alerta
+        'MOD-RELE-5V-1CH' => [2 => null], // Arequipa: sin stock -> alerta
     ];
 
     public function run(): void
@@ -56,7 +56,7 @@ class InventarioInicialSeeder extends Seeder
             $productos = DB::table('productos as p')
                 ->join('categorias as c', 'c.id_categoria', '=', 'p.id_categoria')
                 ->orderBy('p.id_producto')
-                ->get(['p.id_producto', 'p.codigo', 'c.nombre_categoria']);
+                ->get(['p.id_producto', 'p.codigo', 'p.costo_unitario', 'c.nombre_categoria']);
 
             // Casillero asignado a cada producto: se llena cada estante por orden de alta.
             $slots = [];
@@ -75,12 +75,12 @@ class InventarioInicialSeeder extends Seeder
 
                 $idEntrada = DB::table('entradas_inventario')->insertGetId([
                     'codigo_entrada' => sprintf('ENT-2026-%04d', $idx + 1),
-                    'id_sucursal'    => $sucursal->id_sucursal,
-                    'id_proveedor'   => $proveedores[$idx % count($proveedores)],
-                    'id_usuario'     => $almacenista,
-                    'fecha_entrada'  => now(),
-                    'estado'         => 'Completado',
-                    'observacion'    => 'Carga inicial de inventario (datos de demostración)',
+                    'id_sucursal' => $sucursal->id_sucursal,
+                    'id_proveedor' => $proveedores[$idx % count($proveedores)],
+                    'id_usuario' => $almacenista,
+                    'fecha_entrada' => now(),
+                    'estado' => 'Completado',
+                    'observacion' => 'Carga inicial de inventario (datos de demostración)',
                 ]);
 
                 $minimos = $detalles = $stocks = $kardex = [];
@@ -93,8 +93,8 @@ class InventarioInicialSeeder extends Seeder
                         'id_producto' => $p->id_producto,
                         'id_sucursal' => $sucursal->id_sucursal,
                         'stock_minimo' => $minimo,
-                        'created_at'  => now(),
-                        'updated_at'  => now(),
+                        'created_at' => now(),
+                        'updated_at' => now(),
                     ];
 
                     $excepciones = self::EXCEPCIONES[$p->codigo] ?? [];
@@ -109,37 +109,37 @@ class InventarioInicialSeeder extends Seeder
                     $ubicacion = $ubicaciones[implode('|', $slots[$p->id_producto])];
 
                     $detalles[] = [
-                        'id_entrada'     => $idEntrada,
-                        'id_producto'    => $p->id_producto,
-                        'id_ubicacion'   => $ubicacion,
-                        'cantidad'       => $cantidad,
-                        'costo_unitario' => null,
+                        'id_entrada' => $idEntrada,
+                        'id_producto' => $p->id_producto,
+                        'id_ubicacion' => $ubicacion,
+                        'cantidad' => $cantidad,
+                        'costo_unitario' => $p->costo_unitario,
                     ];
 
                     $stocks[] = [
-                        'id_producto'  => $p->id_producto,
-                        'id_sucursal'  => $sucursal->id_sucursal,
+                        'id_producto' => $p->id_producto,
+                        'id_sucursal' => $sucursal->id_sucursal,
                         'id_ubicacion' => $ubicacion,
-                        'cantidad'     => $cantidad,
-                        'created_at'   => now(),
-                        'updated_at'   => now(),
+                        'cantidad' => $cantidad,
+                        'created_at' => now(),
+                        'updated_at' => now(),
                     ];
 
                     $kardex[] = [
-                        'id_producto'        => $p->id_producto,
-                        'id_sucursal'        => $sucursal->id_sucursal,
-                        'id_ubicacion'       => $ubicacion,
-                        'id_usuario'         => $almacenista,
+                        'id_producto' => $p->id_producto,
+                        'id_sucursal' => $sucursal->id_sucursal,
+                        'id_ubicacion' => $ubicacion,
+                        'id_usuario' => $almacenista,
                         'id_tipo_movimiento' => $tipoEntrada,
-                        'id_entrada'         => $idEntrada,
-                        'id_salida'          => null,
-                        'id_ajuste'          => null,
-                        'id_transferencia'   => null,
-                        'cantidad'           => $cantidad,
-                        'stock_anterior'     => 0,
-                        'stock_resultante'   => $cantidad,
-                        'observacion'        => 'Carga inicial de inventario',
-                        'fecha_hora'         => now(),
+                        'id_entrada' => $idEntrada,
+                        'id_salida' => null,
+                        'id_ajuste' => null,
+                        'id_transferencia' => null,
+                        'cantidad' => $cantidad,
+                        'stock_anterior' => 0,
+                        'stock_resultante' => $cantidad,
+                        'observacion' => 'Carga inicial de inventario',
+                        'fecha_hora' => now(),
                     ];
                 }
 

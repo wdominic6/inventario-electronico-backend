@@ -37,19 +37,25 @@ class ProductoFactory extends Factory
     public function definition(): array
     {
         [$nombre, $modelo, $encapsulado, $voltaje, $tolerancia] = fake()->randomElement(self::COMPONENTES);
+        $costo = fake()->randomFloat(2, 0.20, 45.00);
 
         return [
-            'id_categoria'          => Categoria::factory(),
-            'id_fabricante'         => Fabricante::factory(),
-            'id_unidad'             => UnidadMedida::factory(),
-            'codigo'                => 'GEN-' . strtoupper(fake()->unique()->bothify('????-###')),
-            'nombre'                => $nombre,
-            'modelo'                => $modelo,
-            'encapsulado'           => $encapsulado,
-            'voltaje_operacion'     => $voltaje,
-            'tolerancia'            => $tolerancia,
+            'id_categoria' => Categoria::factory(),
+            'id_fabricante' => Fabricante::factory(),
+            'id_unidad' => UnidadMedida::factory(),
+            'codigo' => 'GEN-'.strtoupper(fake()->unique()->bothify('????-###')),
+            'codigo_barras' => fake()->unique()->numerify('775##########'),
+            'nombre' => $nombre,
+            'marca' => fake()->randomElement(['Texas Instruments', 'STMicroelectronics', 'Microchip', 'Yageo', 'Vishay', 'Espressif']),
+            'stock_minimo' => fake()->numberBetween(5, 50),
+            'costo_unitario' => $costo,
+            'precio_unitario' => round($costo * 1.6, 2),
+            'modelo' => $modelo,
+            'encapsulado' => $encapsulado,
+            'voltaje_operacion' => $voltaje,
+            'tolerancia' => $tolerancia,
             'especificaciones_extra' => null,
-            'estado'                => 'activo',
+            'estado' => 'activo',
         ];
     }
 

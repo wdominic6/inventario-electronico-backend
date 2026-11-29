@@ -21,7 +21,7 @@ return new class extends Migration
             $table->index(['id_atributo', 'valor_texto'], 'idx_attr_val_txt');
         });
 
-        DB::statement("ALTER TABLE producto_atributo_valores ADD CONSTRAINT chk_atributo_valor_unico CHECK ((valor_texto IS NOT NULL) + (valor_numero IS NOT NULL) + (valor_booleano IS NOT NULL) = 1)");
+        DB::statement('ALTER TABLE producto_atributo_valores ADD CONSTRAINT chk_atributo_valor_unico CHECK ((valor_texto IS NOT NULL) + (valor_numero IS NOT NULL) + (valor_booleano IS NOT NULL) = 1)');
     }
 
     public function down(): void

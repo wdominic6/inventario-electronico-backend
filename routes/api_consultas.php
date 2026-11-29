@@ -1,8 +1,8 @@
 <?php
 
-use App\Http\Controllers\Api\StockController;
 use App\Http\Controllers\Api\AlertController;
 use App\Http\Controllers\Api\ReportController;
+use App\Http\Controllers\Api\StockController;
 use App\Http\Middleware\RoleMiddleware;
 use Illuminate\Support\Facades\Route;
 
@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Route;
 | Rutas de Consultas Multi-Sucursal, Reportes y Alertas (Exclusivo: Anthony Junior)
 |--------------------------------------------------------------------------
 | Módulos 4 y 5 del Contrato de Endpoints (.agents/rules/contrato-endpoints.md):
-| - /api/stock, /api/stock/search
+| - /api/stock, /api/stock/search, /api/stock/availability/{product}, /api/stock/by-branch/{branch}
 | - /api/alerts/low-stock
 | - /api/reports/dashboard-summary, /api/reports/rotation, /api/reports/kardex/{product}
 */
@@ -23,6 +23,10 @@ Route::middleware([
     ->group(function (): void {
         Route::get('/stock', [StockController::class, 'buscarStock']);
         Route::get('/stock/search', [StockController::class, 'buscarStock']);
+        Route::get('/stock/availability/{product}', [StockController::class, 'availability'])
+            ->whereNumber('product');
+        Route::get('/stock/by-branch/{branch}', [StockController::class, 'byBranch'])
+            ->whereNumber('branch');
 
         Route::get('/alerts/low-stock', [AlertController::class, 'lowStock']);
     });

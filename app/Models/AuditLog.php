@@ -8,7 +8,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class AuditLog extends Model
 {
     protected $table = 'logs_auditoria';
+
     protected $primaryKey = 'id_log';
+
     public $timestamps = false;
 
     protected $fillable = [

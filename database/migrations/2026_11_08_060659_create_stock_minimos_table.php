@@ -20,7 +20,7 @@ return new class extends Migration
             $table->unique(['id_producto', 'id_sucursal'], 'uq_stock_minimo_producto_sucursal');
         });
 
-        DB::statement("ALTER TABLE stock_minimos ADD CONSTRAINT chk_stock_minimo_positivo CHECK (stock_minimo >= 0)");
+        DB::statement('ALTER TABLE stock_minimos ADD CONSTRAINT chk_stock_minimo_positivo CHECK (stock_minimo >= 0)');
     }
 
     public function down(): void

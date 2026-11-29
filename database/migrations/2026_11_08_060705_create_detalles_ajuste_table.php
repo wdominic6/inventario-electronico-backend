@@ -21,7 +21,7 @@ return new class extends Migration
             $table->index('id_producto');
         });
 
-        DB::statement("ALTER TABLE detalles_ajuste ADD CONSTRAINT chk_cantidad_ajustada_positiva CHECK (cantidad_ajustada > 0)");
+        DB::statement('ALTER TABLE detalles_ajuste ADD CONSTRAINT chk_cantidad_ajustada_positiva CHECK (cantidad_ajustada > 0)');
         DB::statement("ALTER TABLE detalles_ajuste ADD CONSTRAINT chk_positiva_o_negativa CHECK (tipo_ajuste IN ('Positivo', 'Negativo'))");
     }
 

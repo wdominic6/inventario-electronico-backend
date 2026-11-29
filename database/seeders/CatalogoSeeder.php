@@ -25,16 +25,20 @@ class CatalogoSeeder extends Seeder
         }
 
         $categorias = [];
-        foreach ($this->categorias() as $nombre => $descripcion) {
-            $categorias[$nombre] = Categoria::create(['nombre_categoria' => $nombre, 'descripcion' => $descripcion]);
+        foreach ($this->categorias() as $nombre => [$prefijo, $descripcion]) {
+            $categorias[$nombre] = Categoria::create([
+                'nombre_categoria' => $nombre,
+                'prefijo_codigo' => $prefijo,
+                'descripcion' => $descripcion,
+            ]);
         }
 
         $atributos = [];
         foreach ($this->atributos() as [$nombre, $tipo, $unidad]) {
             $atributos[$nombre] = Atributo::create([
                 'nombre_atributo' => $nombre,
-                'tipo_dato'       => $tipo,
-                'unidad_medida'   => $unidad,
+                'tipo_dato' => $tipo,
+                'unidad_medida' => $unidad,
             ])->id_atributo;
         }
 
@@ -49,24 +53,47 @@ class CatalogoSeeder extends Seeder
             }
         }
 
-        foreach ($this->productos() as $p) {
+        $precios = $this->preciosPorCodigo();
+        $minimosPorCategoria = [
+            'Resistencias' => 100,
+            'Condensadores' => 80,
+            'Semiconductores' => 50,
+            'Circuitos integrados' => 30,
+            'Microcontroladores' => 10,
+            'Placas de desarrollo' => 8,
+            'Sensores' => 10,
+            'Módulos y displays' => 8,
+            'Prototipado' => 10,
+        ];
+
+        foreach ($this->productos() as $indice => $p) {
             $faltantes = array_diff($obligatorios[$p['categoria']] ?? [], array_keys($p['atributos']));
             if ($faltantes) {
-                throw new RuntimeException("{$p['codigo']}: faltan atributos obligatorios: " . implode(', ', $faltantes));
+                throw new RuntimeException("{$p['codigo']}: faltan atributos obligatorios: ".implode(', ', $faltantes));
             }
 
+            [$costoUnitario, $precioUnitario] = $precios[$p['codigo']];
+            $stockMinimo = $p['codigo'] === 'PLA-RPI4-4GB'
+                ? 5
+                : ($minimosPorCategoria[$p['categoria']] ?? 10);
+
             $producto = Producto::factory()->create([
-                'id_categoria'           => $categorias[$p['categoria']]->id_categoria,
-                'id_fabricante'          => $fabricantes[$p['fabricante']],
-                'id_unidad'              => $unidades[$p['unidad']],
-                'codigo'                 => $p['codigo'],
-                'nombre'                 => $p['nombre'],
-                'modelo'                 => $p['modelo'],
-                'encapsulado'            => $p['encapsulado'],
-                'voltaje_operacion'      => $p['voltaje'],
-                'tolerancia'             => $p['tolerancia'],
+                'id_categoria' => $categorias[$p['categoria']]->id_categoria,
+                'id_fabricante' => $fabricantes[$p['fabricante']],
+                'id_unidad' => $unidades[$p['unidad']],
+                'codigo' => $p['codigo'],
+                'codigo_barras' => sprintf('775000000%04d', $indice + 1),
+                'nombre' => $p['nombre'],
+                'marca' => $p['fabricante'],
+                'stock_minimo' => $stockMinimo,
+                'costo_unitario' => $costoUnitario,
+                'precio_unitario' => $precioUnitario,
+                'modelo' => $p['modelo'],
+                'encapsulado' => $p['encapsulado'],
+                'voltaje_operacion' => $p['voltaje'],
+                'tolerancia' => $p['tolerancia'],
                 'especificaciones_extra' => $p['extra'] ?: null,
-                'estado'                 => 'activo',
+                'estado' => 'activo',
             ]);
 
             // Cada valor va en UNA sola columna (lo exige el CHECK chk_atributo_valor_unico).
@@ -93,15 +120,69 @@ class CatalogoSeeder extends Seeder
     private function categorias(): array
     {
         return [
-            'Resistencias'         => 'Resistencias fijas de película de carbono, metal y SMD',
-            'Condensadores'        => 'Condensadores cerámicos y electrolíticos',
-            'Semiconductores'      => 'Diodos, LED y transistores',
-            'Circuitos integrados' => 'Amplificadores, temporizadores y reguladores',
-            'Microcontroladores'   => 'Microcontroladores y módulos con SoC',
-            'Placas de desarrollo' => 'Arduino, ESP32, Raspberry Pi y similares',
-            'Sensores'             => 'Sensores ambientales, de movimiento, distancia y corriente',
-            'Módulos y displays'   => 'Pantallas y módulos de potencia o actuación',
-            'Prototipado'          => 'Protoboards y cableado',
+            'Resistencias' => ['RES', 'Resistencias fijas de película de carbono, metal y SMD'],
+            'Condensadores' => ['CAP', 'Condensadores cerámicos y electrolíticos'],
+            'Semiconductores' => ['SEM', 'Diodos, LED y transistores'],
+            'Circuitos integrados' => ['CIR', 'Amplificadores, temporizadores y reguladores'],
+            'Microcontroladores' => ['MCU', 'Microcontroladores y módulos con SoC'],
+            'Placas de desarrollo' => ['PLA', 'Arduino, ESP32, Raspberry Pi y similares'],
+            'Sensores' => ['SEN', 'Sensores ambientales, de movimiento, distancia y corriente'],
+            'Módulos y displays' => ['MOD', 'Pantallas y módulos de potencia o actuación'],
+            'Prototipado' => ['PRO', 'Protoboards y cableado'],
+        ];
+    }
+
+    /**
+     * [costo_unitario, precio_unitario] en soles (PEN) para cada SKU del catálogo.
+     *
+     * @return array<string, array{0: float, 1: float}>
+     */
+    private function preciosPorCodigo(): array
+    {
+        return [
+            'RES-CF-220R' => [0.05, 0.20],
+            'RES-CF-1K' => [0.05, 0.20],
+            'RES-CF-4K7' => [0.05, 0.20],
+            'RES-CF-10K' => [0.05, 0.20],
+            'RES-SMD-10K-0805' => [0.08, 0.25],
+            'CAP-CER-100N-50V' => [0.10, 0.30],
+            'CAP-ELE-100U-25V' => [0.25, 0.60],
+            'CAP-ELE-10U-16V' => [0.15, 0.40],
+            'SEM-LED-5MM-ROJO' => [0.12, 0.35],
+            'SEM-1N4007' => [0.15, 0.40],
+            'SEM-PN2222A' => [0.25, 0.70],
+            'SEM-IRLZ44N' => [2.20, 4.50],
+            'CIR-LM358' => [1.10, 2.50],
+            'CIR-NE555' => [0.90, 2.00],
+            'CIR-L7805' => [1.40, 3.00],
+            'MCU-ATMEGA328P-PU' => [12.50, 20.00],
+            'MCU-ATTINY85-20PU' => [7.00, 12.00],
+            'MCU-PIC16F877A' => [18.00, 28.00],
+            'MCU-STM32F103C8T6' => [14.00, 23.00],
+            'MCU-ESP32-WROOM32' => [15.00, 24.00],
+            'PLA-ARDUINO-UNO-R3' => [32.00, 52.00],
+            'PLA-ARDUINO-NANO' => [18.00, 30.00],
+            'PLA-ARDUINO-MEGA2560' => [55.00, 85.00],
+            'PLA-ESP32-DEVKIT-V1' => [22.00, 35.00],
+            'PLA-NODEMCU-ESP8266' => [16.00, 26.00],
+            'PLA-RPI-PICO' => [20.00, 32.00],
+            'PLA-RPI4-4GB' => [240.00, 320.00],
+            'SEN-DHT22' => [12.00, 20.00],
+            'SEN-DS18B20' => [5.50, 10.00],
+            'SEN-HCSR04' => [4.50, 9.00],
+            'SEN-MPU6050' => [7.50, 14.00],
+            'SEN-BME280' => [14.00, 24.00],
+            'SEN-HCSR501' => [5.00, 10.00],
+            'SEN-MQ2' => [6.50, 12.00],
+            'SEN-INA219' => [8.50, 15.00],
+            'SEN-ACS712-5A' => [6.00, 11.00],
+            'SEN-SUELO-CAP' => [4.80, 9.50],
+            'MOD-OLED-SSD1306' => [13.00, 22.00],
+            'MOD-LCD1602-I2C' => [11.50, 19.00],
+            'MOD-RELE-5V-1CH' => [4.20, 8.50],
+            'PRO-PROTOBOARD-830' => [9.00, 16.00],
+            'PRO-DUPONT-MM-40' => [4.50, 9.00],
+            'PRO-DUPONT-MH-40' => [4.50, 9.00],
         ];
     }
 
@@ -132,11 +213,11 @@ class CatalogoSeeder extends Seeder
     private function atributosPorCategoria(): array
     {
         return [
-            'Resistencias'         => ['Resistencia' => true, 'Potencia nominal' => true],
-            'Condensadores'        => ['Capacitancia' => true, 'Tensión nominal' => true],
-            'Semiconductores'      => ['Tensión nominal' => false, 'Color' => false],
+            'Resistencias' => ['Resistencia' => true, 'Potencia nominal' => true],
+            'Condensadores' => ['Capacitancia' => true, 'Tensión nominal' => true],
+            'Semiconductores' => ['Tensión nominal' => false, 'Color' => false],
             'Circuitos integrados' => [],
-            'Microcontroladores'   => [
+            'Microcontroladores' => [
                 'Núcleo' => true, 'Frecuencia de reloj' => true, 'Memoria Flash' => true, 'Memoria RAM' => true,
                 'Pines GPIO' => false, 'WiFi integrado' => false, 'Conectividad inalámbrica' => false,
             ],
@@ -145,12 +226,12 @@ class CatalogoSeeder extends Seeder
                 'Memoria Flash' => false, 'Memoria RAM' => false, 'Pines GPIO' => false,
                 'Conectividad inalámbrica' => false,
             ],
-            'Sensores'             => [
+            'Sensores' => [
                 'Variable medida' => true, 'Interfaz de comunicación' => true,
                 'Rango de medición' => false, 'Precisión' => false,
             ],
-            'Módulos y displays'   => ['Interfaz de comunicación' => true],
-            'Prototipado'          => [],
+            'Módulos y displays' => ['Interfaz de comunicación' => true],
+            'Prototipado' => [],
         ];
     }
 
@@ -216,7 +297,7 @@ class CatalogoSeeder extends Seeder
                 ['interfaces' => ['2×SPI', '2×I2C', '3×USART', 'USB 2.0 FS', 'CAN 2.0B'], 'adc' => '2 × 12 bits']),
             $this->p('MCU-ESP32-WROOM32', 'Módulo ESP32-WROOM-32', 'ESP32-WROOM-32', 'Módulo SMD 18 x 25.5 mm', '3.0-3.6V', null, 'Espressif', 'Microcontroladores',
                 ['Núcleo' => 'Xtensa LX6 dual-core', 'Frecuencia de reloj' => 240, 'Memoria Flash' => 4096, 'Memoria RAM' => 520, 'WiFi integrado' => true,
-                 'Conectividad inalámbrica' => 'WiFi 802.11 b/g/n + Bluetooth v4.2 BR/EDR y BLE'],
+                    'Conectividad inalámbrica' => 'WiFi 802.11 b/g/n + Bluetooth v4.2 BR/EDR y BLE'],
                 ['interfaces' => ['SPI', 'I2C', 'I2S', 'UART', 'CAN 2.0', 'ADC 12 bits', 'DAC 8 bits']]),
 
             // ---------- Placas de desarrollo ----------
@@ -231,48 +312,48 @@ class CatalogoSeeder extends Seeder
                 ['pwm' => 15, 'entradas_analogicas' => 16, 'uart' => 4]),
             $this->p('PLA-ESP32-DEVKIT-V1', 'Placa de desarrollo ESP32 DevKit V1 (30 pines)', 'ESP32 DevKit V1', 'Placa 30 pines', '3.3V (lógica), 5V (USB)', null, 'DOIT', 'Placas de desarrollo',
                 ['Núcleo' => 'Xtensa LX6 dual-core', 'Frecuencia de reloj' => 240, 'Memoria Flash' => 4096, 'Memoria RAM' => 520, 'WiFi integrado' => true,
-                 'Conectividad inalámbrica' => 'WiFi 802.11 b/g/n + Bluetooth v4.2 BR/EDR y BLE'],
+                    'Conectividad inalámbrica' => 'WiFi 802.11 b/g/n + Bluetooth v4.2 BR/EDR y BLE'],
                 ['interfaces' => ['SPI', 'I2C', 'I2S', 'UART']]),
             $this->p('PLA-NODEMCU-ESP8266', 'NodeMCU ESP8266 (ESP-12E)', 'NodeMCU ESP-12E', 'Placa 30 pines', '3.3V (lógica), 5V (USB)', null, 'Genérico', 'Placas de desarrollo',
                 ['Núcleo' => 'Tensilica L106 32-bit', 'Frecuencia de reloj' => 80, 'Memoria Flash' => 4096, 'WiFi integrado' => true,
-                 'Conectividad inalámbrica' => 'WiFi 802.11 b/g/n']),
+                    'Conectividad inalámbrica' => 'WiFi 802.11 b/g/n']),
             $this->p('PLA-RPI-PICO', 'Raspberry Pi Pico', 'SC0915', 'Placa 51 x 21 mm', '1.8-5.5V (VSYS)', null, 'Raspberry Pi', 'Placas de desarrollo',
                 ['Núcleo' => 'ARM Cortex-M0+ dual-core (RP2040)', 'Frecuencia de reloj' => 133, 'Memoria Flash' => 2048, 'Memoria RAM' => 264, 'Pines GPIO' => 26, 'WiFi integrado' => false],
                 ['cabezales_soldados' => false, 'pio' => '8 máquinas de estado PIO']),
             $this->p('PLA-RPI4-4GB', 'Raspberry Pi 4 Model B 4 GB', 'Raspberry Pi 4 Model B', 'Placa 85 x 56 mm', '5V DC (USB-C, 3 A)', null, 'Raspberry Pi', 'Placas de desarrollo',
                 ['Núcleo' => 'ARM Cortex-A72 quad-core (BCM2711)', 'Frecuencia de reloj' => 1500, 'Memoria RAM' => 4194304, 'Pines GPIO' => 28, 'WiFi integrado' => true,
-                 'Conectividad inalámbrica' => 'WiFi 802.11ac 2.4/5 GHz + Bluetooth 5.0 BLE'],
+                    'Conectividad inalámbrica' => 'WiFi 802.11ac 2.4/5 GHz + Bluetooth 5.0 BLE'],
                 ['almacenamiento' => 'microSD', 'puertos' => ['2×micro-HDMI', '2×USB 3.0', '2×USB 2.0', 'Gigabit Ethernet', 'USB-C (alimentación)']]),
 
             // ---------- Sensores ----------
             $this->p('SEN-DHT22', 'Sensor de temperatura y humedad DHT22 (AM2302)', 'DHT22', 'Módulo 4 pines', '3.3-6V', null, 'Aosong', 'Sensores',
                 ['Variable medida' => 'Temperatura y humedad relativa', 'Interfaz de comunicación' => 'Digital de un hilo (propietario)',
-                 'Rango de medición' => 'Temp: -40 a 80 °C; HR: 0 a 100 %', 'Precisión' => 'Temp ±0.5 °C; HR ±2 %'],
+                    'Rango de medición' => 'Temp: -40 a 80 °C; HR: 0 a 100 %', 'Precisión' => 'Temp ±0.5 °C; HR ±2 %'],
                 ['pines' => ['1' => 'VCC', '2' => 'DATA', '3' => 'NC', '4' => 'GND']]),
             $this->p('SEN-DS18B20', 'Sensor de temperatura digital DS18B20', 'DS18B20', 'TO-92', '3.0-5.5V', null, 'Analog Devices', 'Sensores',
                 ['Variable medida' => 'Temperatura', 'Interfaz de comunicación' => '1-Wire',
-                 'Rango de medición' => '-55 a 125 °C', 'Precisión' => '±0.5 °C (de -10 a 85 °C)'],
+                    'Rango de medición' => '-55 a 125 °C', 'Precisión' => '±0.5 °C (de -10 a 85 °C)'],
                 ['pines' => ['1' => 'GND', '2' => 'DQ', '3' => 'VDD']]),
             $this->p('SEN-HCSR04', 'Sensor ultrasónico de distancia HC-SR04', 'HC-SR04', 'Módulo 4 pines', '5V', null, 'Genérico', 'Sensores',
                 ['Variable medida' => 'Distancia (ultrasónico)', 'Interfaz de comunicación' => 'Digital (Trig/Echo)',
-                 'Rango de medición' => '2 a 400 cm', 'Precisión' => '±3 mm'],
+                    'Rango de medición' => '2 a 400 cm', 'Precisión' => '±3 mm'],
                 ['pines' => ['1' => 'VCC', '2' => 'Trig', '3' => 'Echo', '4' => 'GND']]),
             $this->p('SEN-MPU6050', 'Módulo acelerómetro y giroscopio MPU-6050 (GY-521)', 'GY-521', 'Módulo 8 pines', '3.3-5V', null, 'TDK InvenSense', 'Sensores',
                 ['Variable medida' => 'Aceleración y velocidad angular (6 ejes)', 'Interfaz de comunicación' => 'I2C',
-                 'Rango de medición' => 'Acel. ±2/4/8/16 g; giro ±250/500/1000/2000 °/s']),
+                    'Rango de medición' => 'Acel. ±2/4/8/16 g; giro ±250/500/1000/2000 °/s']),
             $this->p('SEN-BME280', 'Sensor ambiental BME280 (temperatura, humedad y presión)', 'BME280', 'Módulo 4 pines', '3.3V', null, 'Bosch Sensortec', 'Sensores',
                 ['Variable medida' => 'Temperatura, humedad y presión', 'Interfaz de comunicación' => 'I2C / SPI',
-                 'Rango de medición' => 'Temp: -40 a 85 °C; HR: 0-100 %; Presión: 300-1100 hPa',
-                 'Precisión' => 'Temp ±1 °C; HR ±3 %; Presión ±1 hPa']),
+                    'Rango de medición' => 'Temp: -40 a 85 °C; HR: 0-100 %; Presión: 300-1100 hPa',
+                    'Precisión' => 'Temp ±1 °C; HR ±3 %; Presión ±1 hPa']),
             $this->p('SEN-HCSR501', 'Sensor de movimiento PIR HC-SR501', 'HC-SR501', 'Módulo 3 pines', '4.5-20V', null, 'Genérico', 'Sensores',
                 ['Variable medida' => 'Movimiento (infrarrojo pasivo)', 'Interfaz de comunicación' => 'Digital',
-                 'Rango de medición' => 'Hasta 7 m, ángulo aprox. 120°']),
+                    'Rango de medición' => 'Hasta 7 m, ángulo aprox. 120°']),
             $this->p('SEN-MQ2', 'Sensor de gas y humo MQ-2', 'MQ-2', 'Módulo 4 pines', '5V', null, 'Hanwei', 'Sensores',
                 ['Variable medida' => 'Gases combustibles y humo', 'Interfaz de comunicación' => 'Analógica y digital',
-                 'Rango de medición' => '300 a 10000 ppm']),
+                    'Rango de medición' => '300 a 10000 ppm']),
             $this->p('SEN-INA219', 'Sensor de corriente y tensión INA219', 'INA219', 'Módulo 6 pines', '3-5.5V', null, 'Texas Instruments', 'Sensores',
                 ['Variable medida' => 'Corriente y tensión (DC)', 'Interfaz de comunicación' => 'I2C',
-                 'Rango de medición' => 'Bus 0-26 V; ±3.2 A (shunt 0.1 Ω)', 'Precisión' => '±0.5 %'],
+                    'Rango de medición' => 'Bus 0-26 V; ±3.2 A (shunt 0.1 Ω)', 'Precisión' => '±0.5 %'],
                 ['pines' => ['VCC', 'GND', 'SCL', 'SDA', 'VIN+', 'VIN−']]),
             $this->p('SEN-ACS712-5A', 'Sensor de corriente ACS712 5 A', 'ACS712ELCTR-05B-T', 'Módulo', '5V', null, 'Allegro MicroSystems', 'Sensores',
                 ['Variable medida' => 'Corriente (efecto Hall)', 'Interfaz de comunicación' => 'Analógica', 'Rango de medición' => '±5 A']),

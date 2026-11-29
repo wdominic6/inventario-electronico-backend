@@ -10,7 +10,9 @@ class UnidadMedida extends Model
     use HasFactory;
 
     protected $table = 'unidades_medida';
+
     protected $primaryKey = 'id_unidad';
+
     public $timestamps = false;
 
     protected $fillable = ['nombre', 'abreviatura'];

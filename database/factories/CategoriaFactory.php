@@ -12,11 +12,23 @@ class CategoriaFactory extends Factory
 
     public function definition(): array
     {
+        $categorias = [
+            'Resistencias' => 'RES',
+            'Condensadores' => 'CAP',
+            'Semiconductores' => 'SEM',
+            'Circuitos integrados' => 'CIR',
+            'Microcontroladores' => 'MCU',
+            'Placas de desarrollo' => 'PLA',
+            'Sensores' => 'SEN',
+            'Módulos y displays' => 'MOD',
+            'Prototipado' => 'PRO',
+        ];
+
+        $nombre = fake()->unique()->randomElement(array_keys($categorias));
+
         return [
-            'nombre_categoria' => fake()->unique()->randomElement([
-                'Resistencias', 'Condensadores', 'Semiconductores', 'Circuitos integrados',
-                'Microcontroladores', 'Placas de desarrollo', 'Sensores', 'Módulos y displays', 'Prototipado',
-            ]),
+            'nombre_categoria' => $nombre,
+            'prefijo_codigo' => $categorias[$nombre],
             'descripcion' => null,
         ];
     }

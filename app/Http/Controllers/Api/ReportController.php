@@ -24,7 +24,9 @@ class ReportController extends Controller
         $activeSkus = Producto::query()->where('estado', 'activo')->count();
         $inventoryValue = DB::table('stocks')
             ->join('productos', 'productos.id_producto', '=', 'stocks.id_producto')
+            ->join('sucursales', 'sucursales.id_sucursal', '=', 'stocks.id_sucursal')
             ->where('productos.estado', 'activo')
+            ->where('sucursales.estado', 'activa')
             ->selectRaw('COALESCE(SUM(stocks.cantidad * COALESCE(productos.costo_unitario, 0)), 0) AS total')
             ->value('total');
 
@@ -50,7 +52,9 @@ class ReportController extends Controller
         [$from, $to] = $this->dateRange($request->validated());
         $query = DB::table('movimientos_kardex')
             ->join('productos', 'productos.id_producto', '=', 'movimientos_kardex.id_producto')
+            ->join('tipos_movimiento', 'tipos_movimiento.id_tipo_movimiento', '=', 'movimientos_kardex.id_tipo_movimiento')
             ->leftJoin('categorias', 'categorias.id_categoria', '=', 'productos.id_categoria')
+            ->where('productos.estado', 'activo')
             ->whereBetween('movimientos_kardex.fecha_hora', [$from, $to])
             ->select([
                 'productos.id_producto',
@@ -65,6 +69,10 @@ class ReportController extends Controller
 
         if ($request->filled('branch_id')) {
             $query->where('movimientos_kardex.id_sucursal', $request->integer('branch_id'));
+        } else {
+            // En consolidado global, cada traslado genera 2 filas (Saliente y Entrante);
+            // se excluye Traslado Entrante para no duplicar movement_count ni quantity_moved.
+            $query->where('tipos_movimiento.nombre_tipo', '!=', 'Traslado Entrante');
         }
 
         return RotationResource::collection(
@@ -112,10 +120,10 @@ class ReportController extends Controller
             $query->where('movimientos_kardex.id_sucursal', $filters['branch_id']);
         }
         if (isset($filters['date_from'])) {
-            $query->where('movimientos_kardex.fecha_hora', '>=', $filters['date_from']);
+            $query->where('movimientos_kardex.fecha_hora', '>=', Carbon::parse($filters['date_from'])->startOfDay());
         }
         if (isset($filters['date_to'])) {
-            $query->where('movimientos_kardex.fecha_hora', '<=', $filters['date_to']);
+            $query->where('movimientos_kardex.fecha_hora', '<=', Carbon::parse($filters['date_to'])->endOfDay());
         }
 
         return KardexResource::collection(
@@ -131,11 +139,13 @@ class ReportController extends Controller
 
         return DB::table('stock_minimos AS minimums')
             ->join('productos', 'productos.id_producto', '=', 'minimums.id_producto')
+            ->join('sucursales', 'sucursales.id_sucursal', '=', 'minimums.id_sucursal')
             ->leftJoinSub($stockTotals, 'stock_totals', function ($join): void {
                 $join->on('stock_totals.id_producto', '=', 'minimums.id_producto')
                     ->on('stock_totals.id_sucursal', '=', 'minimums.id_sucursal');
             })
             ->where('productos.estado', 'activo')
+            ->where('sucursales.estado', 'activa')
             ->whereRaw('COALESCE(stock_totals.total_stock, 0) <= minimums.stock_minimo');
     }
 

@@ -23,12 +23,12 @@ class UsuarioFactory extends Factory
         $faker = fake('es_ES');
 
         return [
-            'id_rol'        => fn () => Rol::where('nombre_rol', Rol::ALMACEN)->value('id_rol'),
-            'nombre'        => $faker->firstName(),
-            'apellido'      => $faker->lastName() . ' ' . $faker->lastName(),
-            'email'         => fake()->unique()->safeEmail(),
+            'id_rol' => fn () => Rol::where('nombre_rol', Rol::ALMACEN)->value('id_rol'),
+            'nombre' => $faker->firstName(),
+            'apellido' => $faker->lastName().' '.$faker->lastName(),
+            'email' => fake()->unique()->safeEmail(),
             'password_hash' => static::$password ??= Hash::make('password'),
-            'estado'        => 'activo',
+            'estado' => 'activo',
         ];
     }
 

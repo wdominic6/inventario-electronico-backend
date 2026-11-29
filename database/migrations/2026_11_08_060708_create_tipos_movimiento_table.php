@@ -15,7 +15,7 @@ return new class extends Migration
             $table->integer('factor');
         });
 
-        DB::statement("ALTER TABLE tipos_movimiento ADD CONSTRAINT chk_dos_factores_permitidos CHECK (factor IN (-1, 1))");
+        DB::statement('ALTER TABLE tipos_movimiento ADD CONSTRAINT chk_dos_factores_permitidos CHECK (factor IN (-1, 1))');
     }
 
     public function down(): void

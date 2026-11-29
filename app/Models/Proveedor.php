@@ -13,6 +13,7 @@ class Proveedor extends Model
     public const UPDATED_AT = null;
 
     protected $table = 'proveedores';
+
     protected $primaryKey = 'id_proveedor';
 
     protected $fillable = [

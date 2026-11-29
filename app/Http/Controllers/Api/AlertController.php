@@ -6,8 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Reports\LowStockRequest;
 use App\Http\Resources\LowStockResource;
 use Illuminate\Database\Query\Builder;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\DB;
 
 class AlertController extends Controller
 {
@@ -52,6 +52,7 @@ class AlertController extends Controller
                     ->on('stock_totals.id_sucursal', '=', 'minimums.id_sucursal');
             })
             ->where('productos.estado', 'activo')
+            ->where('sucursales.estado', 'activa')
             ->whereRaw('COALESCE(stock_totals.total_stock, 0) <= minimums.stock_minimo')
             ->select([
                 'productos.id_producto',

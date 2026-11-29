@@ -19,11 +19,11 @@ class ProveedoresSeeder extends Seeder
         foreach ($proveedores as [$razon, $ruc, $contacto, $telefono, $email, $direccion]) {
             Proveedor::factory()->create([
                 'razon_social' => $razon,
-                'ruc'          => $ruc,
-                'contacto'     => $contacto,
-                'telefono'     => $telefono,
-                'email'        => $email,
-                'direccion'    => $direccion,
+                'ruc' => $ruc,
+                'contacto' => $contacto,
+                'telefono' => $telefono,
+                'email' => $email,
+                'direccion' => $direccion,
             ]);
         }
     }

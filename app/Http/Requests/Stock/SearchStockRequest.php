@@ -13,8 +13,21 @@ class SearchStockRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        $updates = [];
+
         if ($this->has('q')) {
-            $this->merge(['q' => trim((string) $this->input('q'))]);
+            $updates['q'] = trim((string) $this->input('q'));
+        }
+
+        if ($this->has('only_available') && is_string($this->input('only_available'))) {
+            $normalized = filter_var($this->input('only_available'), FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+            if ($normalized !== null) {
+                $updates['only_available'] = $normalized;
+            }
+        }
+
+        if ($updates !== []) {
+            $this->merge($updates);
         }
     }
 
@@ -41,6 +54,15 @@ class SearchStockRequest extends FormRequest
     {
         return [
             'q.min' => 'El criterio de búsqueda debe tener como mínimo 2 caracteres.',
+            'q.max' => 'El criterio de búsqueda no puede exceder los 200 caracteres.',
+            'category_id.integer' => 'La categoría seleccionada no es válida.',
+            'category_id.exists' => 'La categoría seleccionada no existe.',
+            'branch_id.integer' => 'La sucursal seleccionada no es válida.',
+            'branch_id.exists' => 'La sucursal seleccionada no existe.',
+            'only_available.boolean' => 'El filtro de disponibilidad debe ser verdadero o falso.',
+            'per_page.integer' => 'La cantidad por página debe ser un número entero.',
+            'per_page.min' => 'La cantidad por página debe ser al menos 1.',
+            'per_page.max' => 'La cantidad por página no puede ser mayor a 100.',
         ];
     }
 }

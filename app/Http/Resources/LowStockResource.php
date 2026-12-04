@@ -23,6 +23,7 @@ class LowStockResource extends JsonResource
             'branch_name' => $this->nombre_sucursal,
             'current_stock' => $currentStock,
             'min_stock' => $minimumStock,
+            'deficit' => max(0, $minimumStock - $currentStock),
             'severity' => $currentStock === 0 ? 'critical' : 'warning',
         ];
     }

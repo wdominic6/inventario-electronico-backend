@@ -367,6 +367,34 @@ class ReportsFeatureTest extends TestCase
         $this->getJson('/api/user')->assertNotFound();
     }
 
+    public function test_alertas_de_bajo_stock_incluyen_deficit_y_priorizan_criticas(): void
+    {
+        Sanctum::actingAs($this->user('admin@inventario.test'));
+
+        $response = $this->getJson('/api/alerts/low-stock?per_page=50')->assertOk();
+        $alerts = $response->json('data');
+
+        $this->assertNotEmpty($alerts);
+        $this->assertSame('critical', $alerts[0]['severity']);
+        $this->assertSame(0, $alerts[0]['current_stock']);
+
+        $seenWarning = false;
+        $previousWarningDeficit = PHP_INT_MAX;
+
+        foreach ($alerts as $alert) {
+            $expectedDeficit = max(0, $alert['min_stock'] - $alert['current_stock']);
+            $this->assertSame($expectedDeficit, $alert['deficit']);
+
+            if ($alert['severity'] === 'warning') {
+                $seenWarning = true;
+                $this->assertLessThanOrEqual($previousWarningDeficit, $alert['deficit']);
+                $previousWarningDeficit = $alert['deficit'];
+            } else {
+                $this->assertFalse($seenWarning, 'Las alertas críticas deben aparecer antes que las advertencias.');
+            }
+        }
+    }
+
     private function user(string $email): Usuario
     {
         return Usuario::query()

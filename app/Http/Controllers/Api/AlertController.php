@@ -34,7 +34,12 @@ class AlertController extends Controller
         $perPage = min(max($request->integer('per_page', 15), 1), 100);
 
         return LowStockResource::collection(
-            $query->orderByDesc('minimums.stock_minimo')->paginate($perPage)->withQueryString()
+            $query
+                ->orderByRaw('CASE WHEN COALESCE(stock_totals.total_stock, 0) = 0 THEN 0 ELSE 1 END ASC')
+                ->orderByRaw('(minimums.stock_minimo - COALESCE(stock_totals.total_stock, 0)) DESC')
+                ->orderByDesc('minimums.stock_minimo')
+                ->paginate($perPage)
+                ->withQueryString()
         );
     }
 

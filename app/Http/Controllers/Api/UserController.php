@@ -96,10 +96,38 @@ class UserController extends Controller
     /**
      * PUT /api/users/{user}
      */
-    public function update(UpdateUserRequest $request, Usuario $user): UserResource
+    public function update(UpdateUserRequest $request, Usuario $user): UserResource|JsonResponse
     {
         $data = $request->validated();
         $user->load(['rol', 'sucursal']);
+
+        $actor = $request->user();
+        $isSelf = $actor instanceof Usuario && (int) $actor->id_usuario === (int) $user->id_usuario;
+        $isCurrentlyActiveAdmin = $user->estado === 'activo' && $user->nombreRol() === Rol::ADMINISTRADOR;
+        $willBeInactive = array_key_exists('is_active', $data) && ! $data['is_active'];
+        $willLoseAdminRole = array_key_exists('role', $data) && $this->roleName($data['role']) !== Rol::ADMINISTRADOR;
+
+        if ($isSelf && $willBeInactive) {
+            return response()->json([
+                'message' => 'No puede desactivar su propia cuenta de administrador.',
+            ], 409);
+        }
+
+        if ($isSelf && $willLoseAdminRole) {
+            return response()->json([
+                'message' => 'No puede retirar el rol de administrador de su propia cuenta.',
+            ], 409);
+        }
+
+        if (
+            $isCurrentlyActiveAdmin
+            && ($willBeInactive || $willLoseAdminRole)
+            && ! $this->hasOtherActiveAdmin((int) $user->id_usuario)
+        ) {
+            return response()->json([
+                'message' => 'No se puede desactivar ni cambiar el rol del último administrador activo del sistema.',
+            ], 409);
+        }
 
         $before = [
             'name' => trim($user->nombre.' '.$user->apellido),
@@ -154,6 +182,15 @@ class UserController extends Controller
         );
 
         return new UserResource($user);
+    }
+
+    private function hasOtherActiveAdmin(int $excludedUserId): bool
+    {
+        return Usuario::query()
+            ->where('estado', 'activo')
+            ->where('id_usuario', '!=', $excludedUserId)
+            ->whereHas('rol', fn ($roles) => $roles->where('nombre_rol', Rol::ADMINISTRADOR))
+            ->exists();
     }
 
     private function roleId(string $role): int

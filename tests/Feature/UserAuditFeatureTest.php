@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Rol;
 use App\Models\Sucursal;
 use App\Models\Usuario;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -71,5 +72,61 @@ class UserAuditFeatureTest extends TestCase
 
         $this->getJson('/api/users')->assertForbidden();
         $this->getJson('/api/audit-logs')->assertForbidden();
+    }
+
+    public function test_admin_no_puede_desactivarse_ni_retirar_su_propio_rol_de_administrador(): void
+    {
+        $admin = Usuario::query()->where('email', 'admin@inventario.test')->firstOrFail();
+        Sanctum::actingAs($admin);
+
+        // Intento de auto-desactivación -> 409 Conflict
+        $this->putJson("/api/users/{$admin->id_usuario}", [
+            'is_active' => false,
+        ])->assertStatus(409)
+            ->assertJsonPath('message', 'No puede desactivar su propia cuenta de administrador.');
+
+        // Intento de retirar su propio rol de administrador -> 409 Conflict
+        $this->putJson("/api/users/{$admin->id_usuario}", [
+            'role' => 'ventas',
+        ])->assertStatus(409)
+            ->assertJsonPath('message', 'No puede retirar el rol de administrador de su propia cuenta.');
+
+        $admin->refresh()->load('rol');
+        $this->assertSame('activo', $admin->estado);
+        $this->assertSame(Rol::ADMINISTRADOR, $admin->nombreRol());
+
+        // Actualización válida del propio perfil manteniendo estado activo y rol admin -> 200 OK
+        $this->putJson("/api/users/{$admin->id_usuario}", [
+            'name' => 'Administrador Principal Actualizado',
+            'role' => 'admin',
+            'is_active' => true,
+        ])->assertOk()
+            ->assertJsonPath('data.name', 'Administrador Principal Actualizado')
+            ->assertJsonPath('data.role', 'admin')
+            ->assertJsonPath('data.is_active', true);
+    }
+
+    public function test_admin_puede_desactivar_otro_administrador_si_queda_otro_activo(): void
+    {
+        $admin = Usuario::query()->where('email', 'admin@inventario.test')->firstOrFail();
+        Sanctum::actingAs($admin);
+
+        $branch = Sucursal::query()->firstOrFail();
+
+        $secondAdminResponse = $this->postJson('/api/users', [
+            'name' => 'Segundo Admin Respaldo',
+            'email' => 'admin.respaldo@inventario.test',
+            'password' => 'Respaldo#2026',
+            'role' => 'admin',
+            'branch_id' => $branch->id_sucursal,
+            'is_active' => true,
+        ])->assertCreated();
+
+        $secondAdminId = (int) $secondAdminResponse->json('data.id');
+
+        $this->putJson("/api/users/{$secondAdminId}", [
+            'is_active' => false,
+        ])->assertOk()
+            ->assertJsonPath('data.is_active', false);
     }
 }

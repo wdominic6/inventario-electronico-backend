@@ -1,0 +1,60 @@
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Unit\ExampleTest[39m
+  [32;1m✓[39;22m[90m [39m[90mthat true is true[39m
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\AuthFeatureTest[39m
+  [32;1m✓[39;22m[90m [39m[90mlogin exitoso retorna token sanctum y actualiza ultimo acceso[39m[90m      [39m [90m26.42s[39m  
+  [32;1m✓[39;22m[90m [39m[90mlogin con credenciales incorrectas retorna 401[39m[90m                      [39m [90m1.23s[39m  
+  [32;1m✓[39;22m[90m [39m[90mlogin con cuenta inactiva retorna 403[39m[90m                               [39m [90m0.73s[39m  
+  [32;1m✓[39;22m[90m [39m[90mme y logout revocan token correctamente[39m[90m                             [39m [90m1.66s[39m  
+  [32;1m✓[39;22m[90m [39m[90mcontrol de acceso por roles bloquea rutas no autorizadas[39m[90m            [39m [90m1.35s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\BranchLocationFeatureTest[39m
+  [32;1m✓[39;22m[90m [39m[90mlistado de sucursales y ubicaciones con filtros[39m[90m                     [39m [90m2.53s[39m  
+  [32;1m✓[39;22m[90m [39m[90mcrud sucursales exclusivo admin y bloqueo 409 con stock[39m[90m             [39m [90m1.44s[39m  
+  [32;1m✓[39;22m[90m [39m[90mcrud ubicaciones fisicas y proteccion de stock[39m[90m                      [39m [90m1.01s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\CatalogFeatureTest[39m
+  [32;1m✓[39;22m[90m [39m[90mlistado y busqueda de categorias[39m[90m                                    [39m [90m0.87s[39m  
+  [32;1m✓[39;22m[90m [39m[90mcrud completo de categorias y bloqueo 409 con productos[39m[90m             [39m [90m0.90s[39m  
+  [32;1m✓[39;22m[90m [39m[90mcrud de productos sincroniza stock minimos y valida baja[39m[90m            [39m [90m1.85s[39m  
+  [32;1m✓[39;22m[90m [39m[90mrol ventas no puede modificar catalogo[39m[90m                              [39m [90m0.86s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\ExampleTest[39m
+  [32;1m✓[39;22m[90m [39m[90mthe application returns a successful response[39m[90m                       [39m [90m2.94s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\MovementTransactionFeatureTest[39m
+  [32;1m✓[39;22m[90m [39m[90mentrada incrementa stock y registra kardex[39m[90m                          [39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mentrada rechaza ubicacion de otra sucursal y lineas duplicadas[39m[90m      [39m [90m0.90s[39m  
+  [32;1m✓[39;22m[90m [39m[90msalida descuenta stock y bloquea sobregiro con 409 conflict[39m[90m         [39m [90m1.40s[39m  
+  [32;1m✓[39;22m[90m [39m[90mtraslado entre sucursales es atomico y consulta kardex[39m[90m              [39m [90m1.11s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\ReportsFeatureTest[39m
+  [32;1m✓[39;22m[90m [39m[90mventas puede consultar stock por criterio y sucursal[39m[90m                [39m [90m1.06s[39m  
+  [32;1m✓[39;22m[90m [39m[90mbusqueda de stock exige dos caracteres[39m[90m                              [39m [90m0.87s[39m  
+  [32;1m✓[39;22m[90m [39m[90malertas de stock minimo filtran por sucursal y severidad[39m[90m            [39m [90m0.90s[39m  
+  [32;1m✓[39;22m[90m [39m[90madmin puede consultar resumen y rotacion[39m[90m                            [39m [90m1.25s[39m  
+  [32;1m✓[39;22m[90m [39m[90malmacen puede consultar kardex de un producto[39m[90m                       [39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mventas no puede consultar reportes administrativos[39m[90m                  [39m [90m0.71s[39m  
+  [32;1m✓[39;22m[90m [39m[90mseeders pueblan campos de contrato y dashboard tiene valorizacion p[39m[90m…[39m [90m0.78s[39m  
+  [32;1m✓[39;22m[90m [39m[90mbusqueda de stock acepta only available booleano y evita falso posi[39m[90m…[39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90mendpoints availability y by branch cumplen contrato[39m[90m                 [39m [90m0.99s[39m  
+  [32;1m✓[39;22m[90m [39m[90mfiltros de fecha parciales en rotacion y kardex funcionan e incluye[39m[90m…[39m [90m0.88s[39m  
+  [32;1m✓[39;22m[90m [39m[90msucursal inactiva se excluye de alertas y dashboard[39m[90m                 [39m [90m0.88s[39m  
+  [32;1m✓[39;22m[90m [39m[90mrotacion global no duplica traslados y excluye productos inactivos[39m[90m  [39m [90m0.92s[39m  
+  [32;1m✓[39;22m[90m [39m[90mruta plantilla api user fue retirada[39m[90m                                [39m [90m0.74s[39m  
+  [32;1m✓[39;22m[90m [39m[90malertas de bajo stock incluyen deficit y priorizan criticas[39m[90m         [39m [90m0.91s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\StockConcurrencyFeatureTest[39m
+  [32;1m✓[39;22m[90m [39m[90mdos salidas en paralelo con procesos concurrentes no generan sobre[39m[90m…[39m [90m13.26s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\UserAuditFeatureTest[39m
+  [32;1m✓[39;22m[90m [39m[90mlistado y filtros de usuarios por admin[39m[90m                             [39m [90m0.85s[39m  
+  [32;1m✓[39;22m[90m [39m[90mcreacion y actualizacion de usuarios registra bitacora de auditoria[39m[90m [39m [90m1.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mroles no administradores no acceden a usuarios ni auditoria[39m[90m         [39m [90m0.84s[39m  
+  [32;1m✓[39;22m[90m [39m[90madmin no puede desactivarse ni retirar su propio rol de administrad[39m[90m…[39m [90m0.78s[39m  
+  [32;1m✓[39;22m[90m [39m[90madmin puede desactivar otro administrador si queda otro activo[39m[90m      [39m [90m0.87s[39m  
+
+  [90mTests:[39m    [32;1m38 passed[39;22m[90m (1271 assertions)[39m
+  [90mDuration:[39m [39m151.61s[39m
+

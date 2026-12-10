@@ -1,0 +1,483 @@
+newman
+
+Inventario Electrónico - API QA
+
+□ 00 - Health
+└ Health check
+  GET http://localhost:8000/up [200 OK, 2.15kB, 9.8s]
+  1. Respuesta menor a 2 segundos
+
+□ 01 - Autenticación
+└ Login administrador
+  POST http://localhost:8000/api/auth/login [200 OK, 772B, 13.2s]
+  2. Respuesta menor a 2 segundos
+
+└ Login ventas
+  POST http://localhost:8000/api/auth/login [200 OK, 793B, 8.3s]
+  3. Respuesta menor a 2 segundos
+
+└ Login almacén
+  POST http://localhost:8000/api/auth/login [200 OK, 772B, 12s]
+  4. Respuesta menor a 2 segundos
+
+└ Login inválido - 401
+  POST http://localhost:8000/api/auth/login [401 Unauthorized, 431B, 5.6s]
+  5. Respuesta menor a 2 segundos
+
+└ Usuario actual
+  GET http://localhost:8000/api/auth/me [200 OK, 652B, 4.3s]
+  6. Respuesta menor a 2 segundos
+
+└ Me sin token - 401
+  GET http://localhost:8000/api/auth/me [401 Unauthorized, 349B, 3.8s]
+  7. Respuesta menor a 2 segundos
+
+□ 02 - Catálogo
+└ Listar categorías
+  GET http://localhost:8000/api/categories [200 OK, 1.36kB, 4.1s]
+  8. Respuesta menor a 2 segundos
+
+└ Ver categoría
+  GET http://localhost:8000/api/categories/4 [200 OK, 437B, 4s]
+  9. Respuesta menor a 2 segundos
+
+└ Crear categoría
+  POST http://localhost:8000/api/categories [201 Created, 458B, 4.6s]
+ 10. Respuesta menor a 2 segundos
+
+└ Actualizar categoría
+  PUT http://localhost:8000/api/categories/11 [200 OK, 443B, 4.2s]
+ 11. Respuesta menor a 2 segundos
+
+└ Eliminar categoría creada
+  DELETE http://localhost:8000/api/categories/11 [204 No Content, 257B, 4.4s]
+ 12. Respuesta menor a 2 segundos
+
+└ Listar productos y guardar IDs
+  GET http://localhost:8000/api/products [200 OK, 7.25kB, 4.6s]
+ 13. Respuesta menor a 2 segundos
+
+└ Ver producto
+  GET http://localhost:8000/api/products/13 [200 OK, 1.28kB, 4.5s]
+ 14. Respuesta menor a 2 segundos
+
+└ Crear producto
+  POST http://localhost:8000/api/products [201 Created, 737B, 4.3s]
+ 15. Respuesta menor a 2 segundos
+
+└ Actualizar producto
+  PUT http://localhost:8000/api/products/45 [200 OK, 734B, 5.9s]
+ 16. Respuesta menor a 2 segundos
+
+└ Eliminar producto creado
+  DELETE http://localhost:8000/api/products/45 [204 No Content, 257B, 4.5s]
+ 17. Respuesta menor a 2 segundos
+
+□ 03 - Sucursales y ubicaciones
+└ Listar sucursales y capturar IDs
+  GET http://localhost:8000/api/branches?is_active=1 [200 OK, 725B, 5.8s]
+ 18. Respuesta menor a 2 segundos
+
+└ Listar ubicaciones origen
+  GET http://localhost:8000/api/locations?branch_id=1&is_active=1 [200 OK, 23.11kB, 4.5s]
+ 19. Respuesta menor a 2 segundos
+
+└ Listar ubicaciones destino
+  GET http://localhost:8000/api/locations?branch_id=3&is_active=1 [200 OK, 24.24kB, 4.8s]
+ 20. Respuesta menor a 2 segundos
+
+└ Crear sucursal
+  POST http://localhost:8000/api/branches [201 Created, 444B, 4.3s]
+ 21. Respuesta menor a 2 segundos
+
+└ Actualizar sucursal
+  PUT http://localhost:8000/api/branches/5 [200 OK, 451B, 4.6s]
+ 22. Respuesta menor a 2 segundos
+
+└ Eliminar sucursal creada
+  DELETE http://localhost:8000/api/branches/5 [204 No Content, 257B, 9.5s]
+ 23. Respuesta menor a 2 segundos
+
+└ Crear ubicación
+  POST http://localhost:8000/api/locations [201 Created, 615B, 5.1s]
+ 24. Respuesta menor a 2 segundos
+
+└ Actualizar ubicación
+  PUT http://localhost:8000/api/locations/242 [200 OK, 606B, 4.6s]
+ 25. Respuesta menor a 2 segundos
+
+└ Eliminar ubicación creada
+  DELETE http://localhost:8000/api/locations/242 [204 No Content, 257B, 6.6s]
+ 26. Respuesta menor a 2 segundos
+
+□ 04 - Stock y movimientos
+└ Consultar stock
+  GET http://localhost:8000/api/stock [200 OK, 13.32kB, 9.5s]
+ 27. Respuesta menor a 2 segundos
+
+└ Buscar stock
+  GET http://localhost:8000/api/stock/search?q=RES&branch_id=1&only_available=true [200 OK, 7.76kB, 13.8s]
+ 28. Respuesta menor a 2 segundos
+
+└ Buscar stock con menos de dos caracteres - 422
+  GET http://localhost:8000/api/stock/search?q=R [422 Unprocessable Content, 502B, 4.9s]
+ 29. Respuesta menor a 2 segundos
+
+└ Registrar entrada
+  POST http://localhost:8000/api/movements/entry [201 Created, 612B, 6.2s]
+ 30. Respuesta menor a 2 segundos
+
+└ Registrar salida
+  POST http://localhost:8000/api/movements/exit [201 Created, 572B, 10.7s]
+ 31. Respuesta menor a 2 segundos
+
+└ Listar movimientos
+  GET http://localhost:8000/api/movements?product_id=13&per_page=5 [200 OK, 4.47kB, 13.3s]
+ 32. Respuesta menor a 2 segundos
+
+└ Ver movimiento
+  GET http://localhost:8000/api/movements/130 [200 OK, 1.01kB, 9.1s]
+ 33. Respuesta menor a 2 segundos
+
+└ Salida con stock insuficiente - 409
+  POST http://localhost:8000/api/movements/exit [409 Conflict, 14.2kB, 10.5s]
+ 34. Respuesta menor a 2 segundos
+
+└ Transferencia entre sucursales
+  POST http://localhost:8000/api/movements/transfer [201 Created, 713B, 11.4s]
+ 35. Respuesta menor a 2 segundos
+
+□ 05 - Alertas y reportes
+└ Alertas de stock mínimo
+  GET http://localhost:8000/api/alerts/low-stock?branch_id=3 [200 OK, 1.47kB, 17.2s]
+ 36. Respuesta menor a 2 segundos
+
+└ Dashboard
+  GET http://localhost:8000/api/reports/dashboard-summary [200 OK, 452B, 21.1s]
+ 37. Respuesta menor a 2 segundos
+
+└ Rotación
+  GET http://localhost:8000/api/reports/rotation?date_from=2026-01-01&date_to=2026-12-31 [200 OK, 3.79kB, 14.3s]
+ 38. Respuesta menor a 2 segundos
+
+└ Kardex de producto
+  GET http://localhost:8000/api/reports/kardex/13?branch_id=1 [200 OK, 2.11kB, 16.1s]
+ 39. Respuesta menor a 2 segundos
+
+□ 06 - Usuarios y auditoría
+└ Listar usuarios
+  GET http://localhost:8000/api/users?is_active=1 [200 OK, 1.84kB, 26.6s]
+ 40. Respuesta menor a 2 segundos
+
+└ Crear usuario
+  POST http://localhost:8000/api/users [201 Created, 641B, 12s]
+ 41. Respuesta menor a 2 segundos
+
+└ Actualizar usuario
+  PUT http://localhost:8000/api/users/5 [200 OK, 644B, 13.5s]
+ 42. Respuesta menor a 2 segundos
+
+└ Auditoría
+  GET http://localhost:8000/api/audit-logs?per_page=10 [200 OK, 8.93kB, 7.8s]
+ 43. Respuesta menor a 2 segundos
+
+□ 07 - Casos negativos
+└ Sin token - 401
+  GET http://localhost:8000/api/users [401 Unauthorized, 349B, 6.4s]
+ 44. Respuesta menor a 2 segundos
+
+└ Ventas sin permiso de usuarios - 403
+  GET http://localhost:8000/api/users [403 Forbidden, 388B, 6.8s]
+ 45. Respuesta menor a 2 segundos
+
+└ Ventas sin permiso para crear productos - 403
+  POST http://localhost:8000/api/products [403 Forbidden, 388B, 6.9s]
+ 46. Respuesta menor a 2 segundos
+
+└ Usuario inválido - 422
+  POST http://localhost:8000/api/users [422 Unprocessable Content, 701B, 18.3s]
+ 47. Respuesta menor a 2 segundos
+
+└ Sucursal inexistente - 422
+  POST http://localhost:8000/api/locations [422 Unprocessable Content, 440B, 10.9s]
+ 48. Respuesta menor a 2 segundos
+
+└ Ruta plantilla /api/user retirada - 404
+  GET http://localhost:8000/api/user [404 Not Found, 9.26kB, 6.1s]
+ 49. Respuesta menor a 2 segundos
+
+└ Logout administrador
+  POST http://localhost:8000/api/auth/logout [204 No Content, 257B, 4.9s]
+ 50. Respuesta menor a 2 segundos
+
+┌─────────────────────────┬──────────────────┬──────────────────┐
+│                         │         executed │           failed │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│              iterations │                1 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│                requests │               50 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│            test-scripts │              100 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│      prerequest-scripts │                0 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│              assertions │               50 │               50 │
+├─────────────────────────┴──────────────────┴──────────────────┤
+│ total run duration: 7m 16.9s                                  │
+├───────────────────────────────────────────────────────────────┤
+│ total data received: 129.1kB (approx)                         │
+├───────────────────────────────────────────────────────────────┤
+│ average response time: 8.6s [min: 3.8s, max: 26.6s, s.d.: 5s] │
+└───────────────────────────────────────────────────────────────┘
+
+[31m   # [39m[31m failure        [39m[31m detail                                                                             [39m
+[90m     [39m[90m                [39m[90m                                                                                    [39m
+ 01.  AssertionError  Respuesta menor a 2 segundos                                                       
+                      expected 9824 to be below 2000                                                     
+                      at assertion:0 in test-script                                                      
+                      inside "00 - Health / Health check"                                                
+[90m     [39m[90m                [39m[90m                                                                                    [39m
+ 02.  AssertionError  Respuesta menor a 2 segundos                                                       
+                      expected 13221 to be below 2000                                                    
+                      at assertion:0 in test-script                                                      
+                      inside "01 - Autenticación / Login administrador"                                  
+[90m     [39m[90m                [39m[90m                                                                                    [39m
+ 03.  AssertionError  Respuesta menor a 2 segundos                                                       
+                      expected 8354 to be below 2000                                                     
+                      at assertion:0 in test-script                                                      
+                      inside "01 - Autenticación / Login ventas"                                         
+[90m     [39m[90m                [39m[90m                                                                                    [39m
+ 04.  AssertionError  Respuesta menor a 2 segundos                                                       
+                      expected 12061 to be below 2000                                                    
+                      at assertion:0 in test-script                                                      
+                      inside "01 - Autenticación / Login almacén"                                        
+[90m     [39m[90m                [39m[90m                                                                                    [39m
+ 05.  AssertionError  Respuesta menor a 2 segundos                                                       
+                      expected 5653 to be below 2000                                                     
+                      at assertion:0 in test-script                                                      
+                      inside "01 - Autenticación / Login inválido - 401"                                 
+[90m     [39m[90m                [39m[90m                                                                                    [39m
+ 06.  AssertionError  Respuesta menor a 2 segundos                                                       
+                      expected 4384 to be below 2000                                                     
+                      at assertion:0 in test-script                                                      
+                      inside "01 - Autenticación / Usuario actual"                                       
+[90m     [39m[90m                [39m[90m                                                                                    [39m
+ 07.  AssertionError  Respuesta menor a 2 segundos                                                       
+                      expected 3866 to be below 2000                                                     
+                      at assertion:0 in test-script                                                      
+                      inside "01 - Autenticación / Me sin token - 401"                                   
+[90m     [39m[90m                [39m[90m                                                                                    [39m
+ 08.  AssertionError  Respuesta menor a 2 segundos                                                       
+                      expected 4171 to be below 2000                                                     
+                      at assertion:0 in test-script                                                      
+                      inside "02 - Catálogo / Listar categorías"                                         
+[90m     [39m[90m                [39m[90m                                                                                    [39m
+ 09.  AssertionError  Respuesta menor a 2 segundos                                                       
+                      expected 4030 to be below 2000                                                     
+                      at assertion:0 in test-script                                                      
+                      inside "02 - Catálogo / Ver categoría"                                             
+[90m     [39m[90m                [39m[90m                                                                                    [39m
+ 10.  AssertionError  Respuesta menor a 2 segundos                                                       
+                      expected 4654 to be below 2000                                                     
+                      at assertion:0 in test-script                                                      
+                      inside "02 - Catálogo / Crear categoría"                                           
+[90m     [39m[90m                [39m[90m                                                                                    [39m
+ 11.  AssertionError  Respuesta menor a 2 segundos                                                       
+                      expected 4250 to be below 2000                                                     
+                      at assertion:0 in test-script                                                      
+                      inside "02 - Catálogo / Actualizar categoría"                                      
+[90m     [39m[90m                [39m[90m                                                                                    [39m
+ 12.  AssertionError  Respuesta menor a 2 segundos                                                       
+                      expected 4447 to be below 2000                                                     
+                      at assertion:0 in test-script                                                      
+                      inside "02 - Catálogo / Eliminar categoría creada"                                 
+[90m     [39m[90m                [39m[90m                                                                                    [39m
+ 13.  AssertionError  Respuesta menor a 2 segundos                                                       
+                      expected 4645 to be below 2000                                                     
+                      at assertion:0 in test-script                                                      
+                      inside "02 - Catálogo / Listar productos y guardar IDs"                            
+[90m     [39m[90m                [39m[90m                                                                                    [39m
+ 14.  AssertionError  Respuesta menor a 2 segundos                                                       
+                      expected 4505 to be below 2000                                                     
+                      at assertion:0 in test-script                                                      
+                      inside "02 - Catálogo / Ver producto"                                              
+[90m     [39m[90m                [39m[90m                                                                                    [39m
+ 15.  AssertionError  Respuesta menor a 2 segundos                                                       
+                      expected 4332 to be below 2000                                                     
+                      at assertion:0 in test-script                                                      
+                      inside "02 - Catálogo / Crear producto"                                            
+[90m     [39m[90m                [39m[90m                                                                                    [39m
+ 16.  AssertionError  Respuesta menor a 2 segundos                                                       
+                      expected 5974 to be below 2000                                                     
+                      at assertion:0 in test-script                                                      
+                      inside "02 - Catálogo / Actualizar producto"                                       
+[90m     [39m[90m                [39m[90m                                                                                    [39m
+ 17.  AssertionError  Respuesta menor a 2 segundos                                                       
+                      expected 4575 to be below 2000                                                     
+                      at assertion:0 in test-script                                                      
+                      inside "02 - Catálogo / Eliminar producto creado"                                  
+[90m     [39m[90m                [39m[90m                                                                                    [39m
+ 18.  AssertionError  Respuesta menor a 2 segundos                                                       
+                      expected 5826 to be below 2000                                                     
+                      at assertion:0 in test-script                                                      
+                      inside "03 - Sucursales y ubicaciones / Listar sucursales y capturar IDs"          
+[90m     [39m[90m                [39m[90m                                                                                    [39m
+ 19.  AssertionError  Respuesta menor a 2 segundos                                                       
+                      expected 4508 to be below 2000                                                     
+                      at assertion:0 in test-script                                                      
+                      inside "03 - Sucursales y ubicaciones / Listar ubicaciones origen"                 
+[90m     [39m[90m                [39m[90m                                                                                    [39m
+ 20.  AssertionError  Respuesta menor a 2 segundos                                                       
+                      expected 4823 to be below 2000                                                     
+                      at assertion:0 in test-script                                                      
+                      inside "03 - Sucursales y ubicaciones / Listar ubicaciones destino"                
+[90m     [39m[90m                [39m[90m                                                                                    [39m
+ 21.  AssertionError  Respuesta menor a 2 segundos                                                       
+                      expected 4363 to be below 2000                                                     
+                      at assertion:0 in test-script                                                      
+                      inside "03 - Sucursales y ubicaciones / Crear sucursal"                            
+[90m     [39m[90m                [39m[90m                                                                                    [39m
+ 22.  AssertionError  Respuesta menor a 2 segundos                                                       
+                      expected 4654 to be below 2000                                                     
+                      at assertion:0 in test-script                                                      
+                      inside "03 - Sucursales y ubicaciones / Actualizar sucursal"                       
+[90m     [39m[90m                [39m[90m                                                                                    [39m
+ 23.  AssertionError  Respuesta menor a 2 segundos                                                       
+                      expected 9506 to be below 2000                                                     
+                      at assertion:0 in test-script                                                      
+                      inside "03 - Sucursales y ubicaciones / Eliminar sucursal creada"                  
+[90m     [39m[90m                [39m[90m                                                                                    [39m
+ 24.  AssertionError  Respuesta menor a 2 segundos                                                       
+                      expected 5195 to be below 2000                                                     
+                      at assertion:0 in test-script                                                      
+                      inside "03 - Sucursales y ubicaciones / Crear ubicación"                           
+[90m     [39m[90m                [39m[90m                                                                                    [39m
+ 25.  AssertionError  Respuesta menor a 2 segundos                                                       
+                      expected 4613 to be below 2000                                                     
+                      at assertion:0 in test-script                                                      
+                      inside "03 - Sucursales y ubicaciones / Actualizar ubicación"                      
+[90m     [39m[90m                [39m[90m                                                                                    [39m
+ 26.  AssertionError  Respuesta menor a 2 segundos                                                       
+                      expected 6649 to be below 2000                                                     
+                      at assertion:0 in test-script                                                      
+                      inside "03 - Sucursales y ubicaciones / Eliminar ubicación creada"                 
+[90m     [39m[90m                [39m[90m                                                                                    [39m
+ 27.  AssertionError  Respuesta menor a 2 segundos                                                       
+                      expected 9510 to be below 2000                                                     
+                      at assertion:0 in test-script                                                      
+                      inside "04 - Stock y movimientos / Consultar stock"                                
+[90m     [39m[90m                [39m[90m                                                                                    [39m
+ 28.  AssertionError  Respuesta menor a 2 segundos                                                       
+                      expected 13804 to be below 2000                                                    
+                      at assertion:0 in test-script                                                      
+                      inside "04 - Stock y movimientos / Buscar stock"                                   
+[90m     [39m[90m                [39m[90m                                                                                    [39m
+ 29.  AssertionError  Respuesta menor a 2 segundos                                                       
+                      expected 4901 to be below 2000                                                     
+                      at assertion:0 in test-script                                                      
+                      inside "04 - Stock y movimientos / Buscar stock con menos de dos caracteres - 422" 
+[90m     [39m[90m                [39m[90m                                                                                    [39m
+ 30.  AssertionError  Respuesta menor a 2 segundos                                                       
+                      expected 6268 to be below 2000                                                     
+                      at assertion:0 in test-script                                                      
+                      inside "04 - Stock y movimientos / Registrar entrada"                              
+[90m     [39m[90m                [39m[90m                                                                                    [39m
+ 31.  AssertionError  Respuesta menor a 2 segundos                                                       
+                      expected 10736 to be below 2000                                                    
+                      at assertion:0 in test-script                                                      
+                      inside "04 - Stock y movimientos / Registrar salida"                               
+[90m     [39m[90m                [39m[90m                                                                                    [39m
+ 32.  AssertionError  Respuesta menor a 2 segundos                                                       
+                      expected 13319 to be below 2000                                                    
+                      at assertion:0 in test-script                                                      
+                      inside "04 - Stock y movimientos / Listar movimientos"                             
+[90m     [39m[90m                [39m[90m                                                                                    [39m
+ 33.  AssertionError  Respuesta menor a 2 segundos                                                       
+                      expected 9110 to be below 2000                                                     
+                      at assertion:0 in test-script                                                      
+                      inside "04 - Stock y movimientos / Ver movimiento"                                 
+[90m     [39m[90m                [39m[90m                                                                                    [39m
+ 34.  AssertionError  Respuesta menor a 2 segundos                                                       
+                      expected 10599 to be below 2000                                                    
+                      at assertion:0 in test-script                                                      
+                      inside "04 - Stock y movimientos / Salida con stock insuficiente - 409"            
+[90m     [39m[90m                [39m[90m                                                                                    [39m
+ 35.  AssertionError  Respuesta menor a 2 segundos                                                       
+                      expected 11465 to be below 2000                                                    
+                      at assertion:0 in test-script                                                      
+                      inside "04 - Stock y movimientos / Transferencia entre sucursales"                 
+[90m     [39m[90m                [39m[90m                                                                                    [39m
+ 36.  AssertionError  Respuesta menor a 2 segundos                                                       
+                      expected 17286 to be below 2000                                                    
+                      at assertion:0 in test-script                                                      
+                      inside "05 - Alertas y reportes / Alertas de stock mínimo"                         
+[90m     [39m[90m                [39m[90m                                                                                    [39m
+ 37.  AssertionError  Respuesta menor a 2 segundos                                                       
+                      expected 21170 to be below 2000                                                    
+                      at assertion:0 in test-script                                                      
+                      inside "05 - Alertas y reportes / Dashboard"                                       
+[90m     [39m[90m                [39m[90m                                                                                    [39m
+ 38.  AssertionError  Respuesta menor a 2 segundos                                                       
+                      expected 14386 to be below 2000                                                    
+                      at assertion:0 in test-script                                                      
+                      inside "05 - Alertas y reportes / Rotación"                                        
+[90m     [39m[90m                [39m[90m                                                                                    [39m
+ 39.  AssertionError  Respuesta menor a 2 segundos                                                       
+                      expected 16193 to be below 2000                                                    
+                      at assertion:0 in test-script                                                      
+                      inside "05 - Alertas y reportes / Kardex de producto"                              
+[90m     [39m[90m                [39m[90m                                                                                    [39m
+ 40.  AssertionError  Respuesta menor a 2 segundos                                                       
+                      expected 26603 to be below 2000                                                    
+                      at assertion:0 in test-script                                                      
+                      inside "06 - Usuarios y auditoría / Listar usuarios"                               
+[90m     [39m[90m                [39m[90m                                                                                    [39m
+ 41.  AssertionError  Respuesta menor a 2 segundos                                                       
+                      expected 12060 to be below 2000                                                    
+                      at assertion:0 in test-script                                                      
+                      inside "06 - Usuarios y auditoría / Crear usuario"                                 
+[90m     [39m[90m                [39m[90m                                                                                    [39m
+ 42.  AssertionError  Respuesta menor a 2 segundos                                                       
+                      expected 13595 to be below 2000                                                    
+                      at assertion:0 in test-script                                                      
+                      inside "06 - Usuarios y auditoría / Actualizar usuario"                            
+[90m     [39m[90m                [39m[90m                                                                                    [39m
+ 43.  AssertionError  Respuesta menor a 2 segundos                                                       
+                      expected 7828 to be below 2000                                                     
+                      at assertion:0 in test-script                                                      
+                      inside "06 - Usuarios y auditoría / Auditoría"                                     
+[90m     [39m[90m                [39m[90m                                                                                    [39m
+ 44.  AssertionError  Respuesta menor a 2 segundos                                                       
+                      expected 6495 to be below 2000                                                     
+                      at assertion:0 in test-script                                                      
+                      inside "07 - Casos negativos / Sin token - 401"                                    
+[90m     [39m[90m                [39m[90m                                                                                    [39m
+ 45.  AssertionError  Respuesta menor a 2 segundos                                                       
+                      expected 6851 to be below 2000                                                     
+                      at assertion:0 in test-script                                                      
+                      inside "07 - Casos negativos / Ventas sin permiso de usuarios - 403"               
+[90m     [39m[90m                [39m[90m                                                                                    [39m
+ 46.  AssertionError  Respuesta menor a 2 segundos                                                       
+                      expected 6956 to be below 2000                                                     
+                      at assertion:0 in test-script                                                      
+                      inside "07 - Casos negativos / Ventas sin permiso para crear productos - 403"      
+[90m     [39m[90m                [39m[90m                                                                                    [39m
+ 47.  AssertionError  Respuesta menor a 2 segundos                                                       
+                      expected 18389 to be below 2000                                                    
+                      at assertion:0 in test-script                                                      
+                      inside "07 - Casos negativos / Usuario inválido - 422"                             
+[90m     [39m[90m                [39m[90m                                                                                    [39m
+ 48.  AssertionError  Respuesta menor a 2 segundos                                                       
+                      expected 10900 to be below 2000                                                    
+                      at assertion:0 in test-script                                                      
+                      inside "07 - Casos negativos / Sucursal inexistente - 422"                         
+[90m     [39m[90m                [39m[90m                                                                                    [39m
+ 49.  AssertionError  Respuesta menor a 2 segundos                                                       
+                      expected 6157 to be below 2000                                                     
+                      at assertion:0 in test-script                                                      
+                      inside "07 - Casos negativos / Ruta plantilla /api/user retirada - 404"            
+[90m     [39m[90m                [39m[90m                                                                                    [39m
+ 50.  AssertionError  Respuesta menor a 2 segundos                                                       
+                      expected 4946 to be below 2000                                                     
+                      at assertion:0 in test-script                                                      
+                      inside "07 - Casos negativos / Logout administrador"                               

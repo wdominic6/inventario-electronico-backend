@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
             TiposMovimientoSeeder::class,
             CatalogoSeeder::class,
             InventarioInicialSeeder::class,
+            ComunicacionesSeeder::class,
         ]);
     }
 }

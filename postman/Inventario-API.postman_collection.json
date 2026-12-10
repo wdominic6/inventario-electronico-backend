@@ -160,8 +160,8 @@
           "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{ventas_token}}" }], "url": "{{api_url}}/products" },
           "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
             "pm.response.to.have.status(200);",
-            "const data = pm.response.json().data[0];",
-            "pm.environment.set('product_id', data.id);"
+            "const firstProduct = pm.response.json().data[0];",
+            "pm.environment.set('product_id', firstProduct.id);"
           ] } }]
         },
         {
@@ -400,9 +400,9 @@
           "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.response.to.have.status(422);"] } }]
         },
         {
-          "name": "Usuario autenticado alternativo",
+          "name": "Ruta plantilla /api/user retirada - 404",
           "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }], "url": "{{api_url}}/user" },
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.response.to.have.status(200);"] } }]
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.response.to.have.status(404);"] } }]
         },
         {
           "name": "Logout administrador",

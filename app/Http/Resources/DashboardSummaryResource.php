@@ -19,6 +19,11 @@ class DashboardSummaryResource extends JsonResource
             'movements_today' => (int) $this->resource['movements_today'],
             'movements_this_week' => (int) $this->resource['movements_this_week'],
             'operational_branches' => (int) $this->resource['operational_branches'],
+            'critical_stockout_alerts' => (int) ($this->resource['critical_stockout_alerts'] ?? 0),
+            'monitored_stock_pairs' => (int) ($this->resource['monitored_stock_pairs'] ?? 0),
+            'stock_health_rate' => (float) ($this->resource['stock_health_rate'] ?? 100.0),
+            'value_by_branch' => $this->resource['value_by_branch'] ?? [],
+            'value_by_category' => $this->resource['value_by_category'] ?? [],
         ];
     }
 }

@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\CommunicationController;
 use App\Http\Controllers\Api\LocationController;
 use App\Http\Controllers\Api\MovementController;
 use App\Http\Controllers\Api\ProductController;
+use App\Http\Controllers\Api\SupplierController;
 use App\Http\Controllers\Api\TransferController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Middleware\RoleMiddleware;
@@ -42,6 +43,8 @@ Route::middleware('auth:sanctum')->group(function (): void {
         Route::get('/locations', [LocationController::class, 'index']);
         Route::get('/products', [ProductController::class, 'index']);
         Route::get('/products/{product}', [ProductController::class, 'show'])->whereNumber('product');
+        Route::get('/suppliers', [SupplierController::class, 'index']);
+        Route::get('/suppliers/{supplier}', [SupplierController::class, 'show'])->whereNumber('supplier');
 
         // Módulo 6 (Incremento): Comunicación Interna entre Roles
         Route::get('/communications/summary', [CommunicationController::class, 'summary']);
@@ -81,6 +84,11 @@ Route::middleware('auth:sanctum')->group(function (): void {
         Route::post('/products', [ProductController::class, 'store']);
         Route::put('/products/{product}', [ProductController::class, 'update'])->whereNumber('product');
         Route::delete('/products/{product}', [ProductController::class, 'destroy'])->whereNumber('product');
+
+        // Directorio Referencial de Proveedores
+        Route::post('/suppliers', [SupplierController::class, 'store']);
+        Route::put('/suppliers/{supplier}', [SupplierController::class, 'update'])->whereNumber('supplier');
+        Route::delete('/suppliers/{supplier}', [SupplierController::class, 'destroy'])->whereNumber('supplier');
 
         // Movimientos Logísticos ACID (Entradas, Salidas y Traslados con lockForUpdate)
         Route::get('/movements', [MovementController::class, 'index']);

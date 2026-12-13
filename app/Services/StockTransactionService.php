@@ -4,9 +4,12 @@ namespace App\Services;
 
 use App\Models\Proveedor;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class StockTransactionService
 {
@@ -393,6 +396,381 @@ class StockTransactionService
                 'notes' => $notes,
                 'items' => $items,
             ];
+        }, 3);
+    }
+
+    /**
+     * Crea una solicitud de transferencia en estado Pendiente / Sin Despachar sin alterar el stock.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public function createTransferRequest(array $data, int $userId): int
+    {
+        return DB::transaction(function () use ($data, $userId): int {
+            $sourceBranchId = (int) $data['source_branch_id'];
+            $targetBranchId = (int) $data['target_branch_id'];
+            $referenceCode = $data['reference_code'] ?? 'TRA-'.Str::upper(Str::random(10));
+
+            $sortedItems = collect($data['items'])
+                ->sortBy([
+                    ['product_id', 'asc'],
+                    ['source_location_id', 'asc'],
+                    ['target_location_id', 'asc'],
+                ])
+                ->values()
+                ->all();
+
+            $transferId = $this->insertHeader('transferencias', 'id_transferencia', $referenceCode, [
+                'codigo_transferencia' => $referenceCode,
+                'id_sucursal_origen' => $sourceBranchId,
+                'id_sucursal_destino' => $targetBranchId,
+                'id_usuario_solicitante' => $userId,
+                'estado' => 'Pendiente',
+                'estado_logistico' => 'Sin Despachar',
+                'fecha_solicitud' => now(),
+                'fecha_despacho' => null,
+                'fecha_recepcion' => null,
+            ]);
+
+            foreach ($sortedItems as $item) {
+                DB::table('detalles_transferencia')->insert([
+                    'id_transferencia' => $transferId,
+                    'id_producto' => (int) $item['product_id'],
+                    'id_ubicacion_origen' => (int) $item['source_location_id'],
+                    'id_ubicacion_destino' => (int) $item['target_location_id'],
+                    'cantidad_solicitada' => (int) $item['quantity'],
+                    'cantidad_enviada' => 0,
+                    'cantidad_recibida' => 0,
+                    'cantidad_diferencia' => 0,
+                    'motivo_diferencia' => null,
+                ]);
+            }
+
+            $this->auditService->log(
+                action: 'transfer.request',
+                entityType: 'transferencias',
+                entityId: $transferId,
+                description: 'Solicitud de transferencia '.$referenceCode,
+                details: [
+                    'source_branch_id' => $sourceBranchId,
+                    'target_branch_id' => $targetBranchId,
+                    'reference_code' => $referenceCode,
+                    'items' => count($sortedItems),
+                    'notes' => $data['notes'] ?? null,
+                ],
+                userId: $userId
+            );
+
+            return $transferId;
+        }, 3);
+    }
+
+    /**
+     * Despacha una transferencia Pendiente: descuenta stock en origen con FOR UPDATE,
+     * escribe Kardex (Traslado Saliente) y cambia estado a Aprobada / En Transito.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public function dispatchTransfer(int $transferId, array $data, int $userId): int
+    {
+        return DB::transaction(function () use ($transferId, $data, $userId): int {
+            $transfer = DB::table('transferencias')
+                ->where('id_transferencia', $transferId)
+                ->lockForUpdate()
+                ->first();
+
+            if (! $transfer) {
+                throw new NotFoundHttpException('La transferencia solicitada no existe.');
+            }
+
+            if ($transfer->estado !== 'Pendiente' || $transfer->estado_logistico !== 'Sin Despachar') {
+                throw new ConflictHttpException(sprintf(
+                    'Solo se pueden despachar transferencias en estado Pendiente / Sin Despachar (actual: %s / %s).',
+                    $transfer->estado,
+                    $transfer->estado_logistico
+                ));
+            }
+
+            $overrides = collect($data['items'] ?? [])->keyBy(fn (array $row): int => (int) $row['detail_id']);
+            $details = DB::table('detalles_transferencia')
+                ->where('id_transferencia', $transferId)
+                ->orderBy('id_producto')
+                ->orderBy('id_ubicacion_origen')
+                ->get();
+
+            $sourceBranchId = (int) $transfer->id_sucursal_origen;
+            $notes = $data['notes'] ?? ('Despacho de transferencia '.$transfer->codigo_transferencia);
+
+            foreach ($details as $detail) {
+                $detailId = (int) $detail->id_detalle;
+                $productId = (int) $detail->id_producto;
+                $sourceLocationId = (int) $detail->id_ubicacion_origen;
+                $requested = (int) $detail->cantidad_solicitada;
+                $sentQty = $overrides->has($detailId)
+                    ? (int) $overrides->get($detailId)['sent_quantity']
+                    : $requested;
+
+                if ($sentQty < 1 || $sentQty > $requested) {
+                    throw ValidationException::withMessages([
+                        'items' => [sprintf(
+                            'La cantidad enviada (%d) para %s debe estar entre 1 y la cantidad solicitada (%d).',
+                            $sentQty,
+                            $this->productLabel($productId),
+                            $requested
+                        )],
+                    ]);
+                }
+
+                $sourceStock = $this->lockStock($sourceBranchId, $productId, $sourceLocationId);
+                $previous = (int) ($sourceStock?->cantidad ?? 0);
+
+                if ($previous < $sentQty) {
+                    throw new ConflictHttpException(sprintf(
+                        'Stock insuficiente en sucursal de origen para despachar %s. Disponible: %d, requerido: %d.',
+                        $this->productLabel($productId),
+                        $previous,
+                        $sentQty
+                    ));
+                }
+
+                $new = $previous - $sentQty;
+                DB::table('stocks')
+                    ->where('id_stock', $sourceStock->id_stock)
+                    ->update([
+                        'cantidad' => $new,
+                        'updated_at' => now(),
+                    ]);
+
+                DB::table('detalles_transferencia')
+                    ->where('id_detalle', $detailId)
+                    ->update([
+                        'cantidad_enviada' => $sentQty,
+                    ]);
+
+                $this->writeKardex(
+                    userId: $userId,
+                    branchId: $sourceBranchId,
+                    productId: $productId,
+                    locationId: $sourceLocationId,
+                    type: 'Traslado Saliente',
+                    quantity: $sentQty,
+                    previous: $previous,
+                    result: $new,
+                    notes: $notes,
+                    transferId: $transferId
+                );
+            }
+
+            DB::table('transferencias')
+                ->where('id_transferencia', $transferId)
+                ->update([
+                    'estado' => 'Aprobada',
+                    'estado_logistico' => 'En Transito',
+                    'id_usuario_aprobador' => $userId,
+                    'fecha_despacho' => now(),
+                ]);
+
+            $this->auditService->log(
+                action: 'transfer.dispatch',
+                entityType: 'transferencias',
+                entityId: $transferId,
+                description: 'Despacho de transferencia '.$transfer->codigo_transferencia,
+                details: ['source_branch_id' => $sourceBranchId, 'notes' => $data['notes'] ?? null],
+                userId: $userId
+            );
+
+            return $transferId;
+        }, 3);
+    }
+
+    /**
+     * Confirma la recepción (total o parcial) de una transferencia En Transito:
+     * incrementa stock en destino con FOR UPDATE y escribe Kardex (Traslado Entrante).
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public function receiveTransfer(int $transferId, array $data, int $userId): int
+    {
+        return DB::transaction(function () use ($transferId, $data, $userId): int {
+            $transfer = DB::table('transferencias')
+                ->where('id_transferencia', $transferId)
+                ->lockForUpdate()
+                ->first();
+
+            if (! $transfer) {
+                throw new NotFoundHttpException('La transferencia solicitada no existe.');
+            }
+
+            if ($transfer->estado !== 'Aprobada' || $transfer->estado_logistico !== 'En Transito') {
+                throw new ConflictHttpException(sprintf(
+                    'Solo se pueden recibir transferencias en estado Aprobada / En Transito (actual: %s / %s).',
+                    $transfer->estado,
+                    $transfer->estado_logistico
+                ));
+            }
+
+            $targetBranchId = (int) $transfer->id_sucursal_destino;
+            $overrides = collect($data['items'] ?? [])->keyBy(fn (array $row): int => (int) $row['detail_id']);
+            $details = DB::table('detalles_transferencia')
+                ->where('id_transferencia', $transferId)
+                ->orderBy('id_producto')
+                ->orderBy('id_ubicacion_destino')
+                ->get();
+
+            $notes = $data['notes'] ?? ('Recepción de transferencia '.$transfer->codigo_transferencia);
+            $hasDifference = false;
+
+            foreach ($details as $detail) {
+                $detailId = (int) $detail->id_detalle;
+                $productId = (int) $detail->id_producto;
+                $sentQty = (int) $detail->cantidad_enviada;
+                $override = $overrides->get($detailId);
+
+                $receivedQty = $override !== null
+                    ? (int) $override['received_quantity']
+                    : $sentQty;
+
+                if ($receivedQty < 0 || $receivedQty > $sentQty) {
+                    throw ValidationException::withMessages([
+                        'items' => [sprintf(
+                            'La cantidad recibida (%d) para %s no puede superar la cantidad enviada (%d).',
+                            $receivedQty,
+                            $this->productLabel($productId),
+                            $sentQty
+                        )],
+                    ]);
+                }
+
+                $targetLocationId = (int) ($override['target_location_id'] ?? $detail->id_ubicacion_destino);
+                if ($targetLocationId <= 0) {
+                    throw ValidationException::withMessages([
+                        'items' => ['Debe indicar una ubicación física de destino válida para confirmar la recepción.'],
+                    ]);
+                }
+
+                $validLocation = DB::table('ubicaciones')
+                    ->where('id_ubicacion', $targetLocationId)
+                    ->where('id_sucursal', $targetBranchId)
+                    ->where('estado', 'disponible')
+                    ->exists();
+
+                if (! $validLocation) {
+                    throw ValidationException::withMessages([
+                        'items' => ['La ubicación de destino no pertenece a la sucursal receptora o no está disponible.'],
+                    ]);
+                }
+
+                $difference = $sentQty - $receivedQty;
+                if ($difference > 0) {
+                    $hasDifference = true;
+                }
+
+                if ($receivedQty > 0) {
+                    $targetStock = $this->lockOrCreateStock($targetBranchId, $productId, $targetLocationId);
+                    $targetPrevious = (int) $targetStock->cantidad;
+                    $targetNew = $targetPrevious + $receivedQty;
+
+                    DB::table('stocks')
+                        ->where('id_stock', $targetStock->id_stock)
+                        ->update([
+                            'cantidad' => $targetNew,
+                            'updated_at' => now(),
+                        ]);
+
+                    $this->writeKardex(
+                        userId: $userId,
+                        branchId: $targetBranchId,
+                        productId: $productId,
+                        locationId: $targetLocationId,
+                        type: 'Traslado Entrante',
+                        quantity: $receivedQty,
+                        previous: $targetPrevious,
+                        result: $targetNew,
+                        notes: $notes,
+                        transferId: $transferId
+                    );
+                }
+
+                DB::table('detalles_transferencia')
+                    ->where('id_detalle', $detailId)
+                    ->update([
+                        'id_ubicacion_destino' => $targetLocationId,
+                        'cantidad_recibida' => $receivedQty,
+                        'cantidad_diferencia' => $difference,
+                        'motivo_diferencia' => $override['difference_reason'] ?? null,
+                    ]);
+            }
+
+            $receivedAt = now();
+            if ($transfer->fecha_despacho !== null) {
+                $dispatchedAt = Carbon::parse($transfer->fecha_despacho);
+                if ($receivedAt->lt($dispatchedAt)) {
+                    $receivedAt = $dispatchedAt;
+                }
+            }
+
+            $logisticStatus = $hasDifference ? 'Recibida Parcial' : 'Recibida Completa';
+
+            DB::table('transferencias')
+                ->where('id_transferencia', $transferId)
+                ->update([
+                    'estado_logistico' => $logisticStatus,
+                    'id_usuario_receptor' => $userId,
+                    'fecha_recepcion' => $receivedAt,
+                ]);
+
+            $this->auditService->log(
+                action: 'transfer.receive',
+                entityType: 'transferencias',
+                entityId: $transferId,
+                description: sprintf('Recepción (%s) de transferencia %s', $logisticStatus, $transfer->codigo_transferencia),
+                details: ['target_branch_id' => $targetBranchId, 'logistic_status' => $logisticStatus, 'notes' => $data['notes'] ?? null],
+                userId: $userId
+            );
+
+            return $transferId;
+        }, 3);
+    }
+
+    /**
+     * Cancela una transferencia en estado Pendiente / Sin Despachar.
+     */
+    public function cancelTransfer(int $transferId, ?string $reason, int $userId): int
+    {
+        return DB::transaction(function () use ($transferId, $reason, $userId): int {
+            $transfer = DB::table('transferencias')
+                ->where('id_transferencia', $transferId)
+                ->lockForUpdate()
+                ->first();
+
+            if (! $transfer) {
+                throw new NotFoundHttpException('La transferencia solicitada no existe.');
+            }
+
+            if ($transfer->estado !== 'Pendiente' || $transfer->estado_logistico !== 'Sin Despachar') {
+                throw new ConflictHttpException(sprintf(
+                    'Solo se pueden cancelar transferencias pendientes sin despachar (actual: %s / %s).',
+                    $transfer->estado,
+                    $transfer->estado_logistico
+                ));
+            }
+
+            DB::table('transferencias')
+                ->where('id_transferencia', $transferId)
+                ->update([
+                    'estado' => 'Cancelada',
+                ]);
+
+            $this->auditService->log(
+                action: 'transfer.cancel',
+                entityType: 'transferencias',
+                entityId: $transferId,
+                description: 'Cancelación de transferencia '.$transfer->codigo_transferencia,
+                details: ['reason' => $reason],
+                userId: $userId
+            );
+
+            return $transferId;
         }, 3);
     }
 

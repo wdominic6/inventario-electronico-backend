@@ -74,6 +74,12 @@ Este documento define el contrato inmutable de comunicación entre `backend` (La
 | `POST` | `/api/movements/entry` | `admin`, `almacen` | **Entrada de mercancía** (recepción de proveedor o ajuste positivo). Body: `{ branch_id, reference_code, supplier_name, notes, items: [{ product_id, location_id, quantity, unit_cost }] }`. |
 | `POST` | `/api/movements/exit` | `admin`, `almacen` | **Salida de mercancía** (despacho por venta o baja). Body: `{ branch_id, reference_code, reason: 'sale'|'damaged'|'internal_use', notes, items: [{ product_id, location_id, quantity }] }`. Valida stock suficiente con `lockForUpdate()`. |
 | `POST` | `/api/movements/transfer` | `admin`, `almacen` | **Traslado entre sucursales**. Body: `{ source_branch_id, target_branch_id, reference_code, notes, items: [{ product_id, source_location_id, target_location_id, quantity }] }`. Descuenta en origen e incrementa en destino dentro de una sola transacción ACID. |
+| `GET` | `/api/transfers` | `admin`, `almacen` | Lista paginada de transferencias con flujo de estados (`?status=`, `?logistic_status=`, `?source_branch_id=`, `?target_branch_id=`, `?search=`). |
+| `POST` | `/api/transfers` | `admin`, `almacen` | Crea solicitud de transferencia en estado `Pendiente` / `Sin Despachar` sin mover stock aún. |
+| `GET` | `/api/transfers/{transfer}` | `admin`, `almacen` | Detalle completo de una transferencia con sus líneas, cantidades solicitadas/enviadas/recibidas y responsable por etapa. |
+| `POST` | `/api/transfers/{transfer}/dispatch` | `admin`, `almacen` | Despacha transferencia `Pendiente`: descuenta origen con `lockForUpdate()`, escribe Kardex (`Traslado Saliente`) y cambia a `Aprobada` / `En Transito`. |
+| `POST` | `/api/transfers/{transfer}/receive` | `admin`, `almacen` | Confirma recepción total o parcial de transferencia `En Transito`: acredita destino, escribe Kardex (`Traslado Entrante`) y pasa a `Recibida Completa` o `Recibida Parcial`. |
+| `POST` | `/api/transfers/{transfer}/cancel` | `admin`, `almacen` | Cancela transferencia en estado `Pendiente` / `Sin Despachar`. |
 
 ---
 
@@ -97,3 +103,17 @@ Este documento define el contrato inmutable de comunicación entre `backend` (La
 | `GET` | `/api/reports/dashboard-summary` | `admin` | KPIs para el panel de control gerencial: total de SKU activos, valorización total del inventario, conteo de alertas de quiebre de stock, movimientos del día/semana y sucursales operativas. |
 | `GET` | `/api/reports/rotation` | `admin` | Métricas de rotación de inventario (clasificación ABC / componentes de mayor y menor movimiento) en un rango `?date_from=&date_to=&branch_id=`. |
 | `GET` | `/api/reports/kardex/{product}` | `admin`, `almacen` | Historial cronológico (Kardex) de entradas, salidas, traslados y saldo resultante de un producto (`?branch_id=`, `?date_from=`, `?date_to=`). |
+
+---
+
+### Módulo 6: Comunicación Interna entre Roles (Incremento Sprint 2)
+*Archivo Backend*: `routes/api_transaccional.php` (**William**) | *Servicio Frontend*: `src/services/comunicacion.service.js` (**William**)
+
+| Método | Ruta | Roles Permitidos | Descripción y Payload Clave |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/communications/summary` | `admin`, `almacen`, `ventas` | Contadores de hilos visibles (`open`, `in_process`, `resolved`, `pending`, `urgent_pending`). |
+| `GET` | `/api/communications` | `admin`, `almacen`, `ventas` | Lista paginada de hilos raíz visibles según rol (`?status=`, `?category=`, `?priority=`, `?target_role=`, `?branch_id=`, `?product_id=`, `?search=`). |
+| `POST` | `/api/communications` | `admin`, `almacen`, `ventas` | Crea hilo interno: `{ target_role: 'todos'|'admin'|'almacen'|'ventas', category, priority, subject, content, branch_id?, product_id?, recipient_user_id? }`. |
+| `GET` | `/api/communications/{communication}` | `admin`, `almacen`, `ventas` | Detalle completo del hilo y sus respuestas cronológicas (`403` si no es visible para el usuario). |
+| `POST` | `/api/communications/{communication}/replies` | `admin`, `almacen`, `ventas` | Agrega respuesta (`{ content }`) al hilo. |
+| `PATCH` | `/api/communications/{communication}/status` | `admin`, `almacen`, `ventas` | Actualiza estado del hilo (`{ status: 'abierto'|'en_proceso'|'resuelto' }`). |

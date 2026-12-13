@@ -4,9 +4,11 @@ use App\Http\Controllers\Api\AuditLogController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BranchController;
 use App\Http\Controllers\Api\CategoryController;
+use App\Http\Controllers\Api\CommunicationController;
 use App\Http\Controllers\Api\LocationController;
 use App\Http\Controllers\Api\MovementController;
 use App\Http\Controllers\Api\ProductController;
+use App\Http\Controllers\Api\TransferController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Middleware\RoleMiddleware;
 use Illuminate\Support\Facades\Route;
@@ -40,6 +42,14 @@ Route::middleware('auth:sanctum')->group(function (): void {
         Route::get('/locations', [LocationController::class, 'index']);
         Route::get('/products', [ProductController::class, 'index']);
         Route::get('/products/{product}', [ProductController::class, 'show'])->whereNumber('product');
+
+        // Módulo 6 (Incremento): Comunicación Interna entre Roles
+        Route::get('/communications/summary', [CommunicationController::class, 'summary']);
+        Route::get('/communications', [CommunicationController::class, 'index']);
+        Route::post('/communications', [CommunicationController::class, 'store']);
+        Route::get('/communications/{communication}', [CommunicationController::class, 'show'])->whereNumber('communication');
+        Route::post('/communications/{communication}/replies', [CommunicationController::class, 'reply'])->whereNumber('communication');
+        Route::patch('/communications/{communication}/status', [CommunicationController::class, 'updateStatus'])->whereNumber('communication');
     });
 
     // Módulo 1 y 2: Administración exclusiva (rol: admin)
@@ -78,5 +88,13 @@ Route::middleware('auth:sanctum')->group(function (): void {
         Route::post('/movements/exit', [MovementController::class, 'storeExit']);
         Route::post('/movements/transfer', [MovementController::class, 'storeTransfer']);
         Route::get('/movements/{movement}', [MovementController::class, 'show'])->whereNumber('movement');
+
+        // Flujo de Transferencias entre Sucursales por Estados (H8)
+        Route::get('/transfers', [TransferController::class, 'index']);
+        Route::post('/transfers', [TransferController::class, 'store']);
+        Route::get('/transfers/{transfer}', [TransferController::class, 'show'])->whereNumber('transfer');
+        Route::post('/transfers/{transfer}/dispatch', [TransferController::class, 'dispatch'])->whereNumber('transfer');
+        Route::post('/transfers/{transfer}/receive', [TransferController::class, 'receive'])->whereNumber('transfer');
+        Route::post('/transfers/{transfer}/cancel', [TransferController::class, 'cancel'])->whereNumber('transfer');
     });
 });

@@ -39,13 +39,17 @@ class StockTransactionService
                 ->values()
                 ->all();
 
+            $supplier = ! empty($data['supplier_id'])
+                ? Proveedor::query()->findOrFail((int) $data['supplier_id'])
+                : Proveedor::query()->firstOrCreate(
+                    ['razon_social' => trim((string) ($data['supplier_name'] ?? 'Proveedor General'))],
+                    ['estado' => 'activo']
+                );
+
             $entryId = $this->insertHeader('entradas_inventario', 'id_entrada', $referenceCode, [
                 'codigo_entrada' => $referenceCode,
                 'id_sucursal' => $branchId,
-                'id_proveedor' => Proveedor::query()->firstOrCreate(
-                    ['razon_social' => trim((string) ($data['supplier_name'] ?? 'Proveedor General'))],
-                    ['estado' => 'activo']
-                )->id_proveedor,
+                'id_proveedor' => $supplier->id_proveedor,
                 'id_usuario' => $userId,
                 'fecha_entrada' => now(),
                 'estado' => 'Completado',
@@ -117,7 +121,8 @@ class StockTransactionService
                 'type' => 'entry',
                 'branch_id' => $branchId,
                 'reference_code' => $referenceCode,
-                'supplier_name' => $data['supplier_name'] ?? null,
+                'supplier_id' => $supplier->id_proveedor,
+                'supplier_name' => $data['supplier_name'] ?? $supplier->razon_social,
                 'notes' => $notes,
                 'items' => $items,
             ];

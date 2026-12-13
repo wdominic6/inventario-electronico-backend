@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AlertController;
 use App\Http\Controllers\Api\ReportController;
+use App\Http\Controllers\Api\ReportExportController;
 use App\Http\Controllers\Api\StockController;
 use App\Http\Middleware\RoleMiddleware;
 use Illuminate\Support\Facades\Route;
@@ -29,6 +30,9 @@ Route::middleware([
             ->whereNumber('branch');
 
         Route::get('/alerts/low-stock', [AlertController::class, 'lowStock']);
+
+        Route::get('/reports/export/inventory', [ReportExportController::class, 'inventory']);
+        Route::get('/reports/export/alerts', [ReportExportController::class, 'alerts']);
     });
 
 Route::middleware([
@@ -37,6 +41,7 @@ Route::middleware([
 ])->group(function (): void {
     Route::get('/reports/dashboard-summary', [ReportController::class, 'dashboardSummary']);
     Route::get('/reports/rotation', [ReportController::class, 'rotation']);
+    Route::get('/reports/export/rotation', [ReportExportController::class, 'rotation']);
 });
 
 Route::middleware([
@@ -44,5 +49,7 @@ Route::middleware([
     RoleMiddleware::class.':admin,almacen',
 ])->group(function (): void {
     Route::get('/reports/kardex/{product}', [ReportController::class, 'kardex'])
+        ->whereNumber('product');
+    Route::get('/reports/export/kardex/{product}', [ReportExportController::class, 'kardex'])
         ->whereNumber('product');
 });

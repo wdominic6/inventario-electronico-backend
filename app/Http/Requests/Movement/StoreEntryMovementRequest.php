@@ -21,7 +21,8 @@ class StoreEntryMovementRequest extends FormRequest
     {
         return [
             'branch_id' => ['required', 'integer', 'exists:sucursales,id_sucursal'],
-            'supplier_name' => ['required', 'string', 'max:150'],
+            'supplier_id' => ['nullable', 'integer', 'exists:proveedores,id_proveedor'],
+            'supplier_name' => ['required_without:supplier_id', 'nullable', 'string', 'max:150'],
             // La columna codigo_entrada es VARCHAR(50) UNIQUE.
             'reference_code' => ['nullable', 'string', 'max:50', Rule::unique('entradas_inventario', 'codigo_entrada')],
             'notes' => ['nullable', 'string', 'max:1000'],
@@ -117,6 +118,9 @@ class StoreEntryMovementRequest extends FormRequest
             'reference_code.max' => 'El código de referencia no puede superar los :max caracteres.',
             'reference_code.unique' => 'Ya existe una entrada registrada con este código de referencia.',
             'branch_id.exists' => 'La sucursal seleccionada no existe.',
+            'supplier_id.integer' => 'El proveedor seleccionado no es válido.',
+            'supplier_id.exists' => 'El proveedor seleccionado no existe.',
+            'supplier_name.required_without' => 'El proveedor es obligatorio.',
             'supplier_name.required' => 'El proveedor es obligatorio.',
             'items.required' => 'Debe incluir al menos un componente electrónico en la entrada.',
             'items.min' => 'La entrada debe contener al menos un ítem.',

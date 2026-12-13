@@ -61,6 +61,8 @@ Este documento define el contrato inmutable de comunicación entre `backend` (La
 | `GET` | `/api/products` | Todos | Catálogo paginado (`?q=`, `?category_id=`). Incluye especificaciones técnicas (`specs`). |
 | `GET` | `/api/products/{product}` | Todos | Detalle de componente electrónico incluyendo `specs` y resumen de stock por sucursal. |
 | `POST`, `PUT`, `DELETE` | `/api/products/{product?}` | `admin`, `almacen` | Payload: `{ sku, barcode, name, category_id, brand, model, unit, min_stock, unit_cost, unit_price, specs: { voltage, current, resistance, tolerance, package_type, pins, extra }, is_active }`. |
+| `GET` | `/api/suppliers` | Todos | Directorio referencial de proveedores (`?q=`, `?is_active=`). |
+| `POST`, `PUT`, `DELETE` | `/api/suppliers/{supplier?}` | `admin`, `almacen` | CRUD de proveedores (`{ name, ruc, contact_name, phone, email, address, is_active }`; baja lógica si posee entradas históricas). |
 
 ---
 
@@ -71,7 +73,7 @@ Este documento define el contrato inmutable de comunicación entre `backend` (La
 | :--- | :--- | :--- | :--- |
 | `GET` | `/api/movements` | `admin`, `almacen` | Historial paginado de movimientos (`?branch_id=`, `?product_id=`, `?type=entry|exit|transfer`, `?date_from=`, `?date_to=`). |
 | `GET` | `/api/movements/{movement}` | `admin`, `almacen` | Detalle completo de una transacción con su responsable (`user`), sucursal, ubicación y líneas de productos. |
-| `POST` | `/api/movements/entry` | `admin`, `almacen` | **Entrada de mercancía** (recepción de proveedor o ajuste positivo). Body: `{ branch_id, reference_code, supplier_name, notes, items: [{ product_id, location_id, quantity, unit_cost }] }`. |
+| `POST` | `/api/movements/entry` | `admin`, `almacen` | **Entrada de mercancía** (recepción de proveedor o ajuste positivo). Body: `{ branch_id, reference_code, supplier_id?, supplier_name?, notes, items: [{ product_id, location_id, quantity, unit_cost }] }` (requiere `supplier_id` o `supplier_name`). |
 | `POST` | `/api/movements/exit` | `admin`, `almacen` | **Salida de mercancía** (despacho por venta o baja). Body: `{ branch_id, reference_code, reason: 'sale'|'damaged'|'internal_use', notes, items: [{ product_id, location_id, quantity }] }`. Valida stock suficiente con `lockForUpdate()`. |
 | `POST` | `/api/movements/transfer` | `admin`, `almacen` | **Traslado entre sucursales**. Body: `{ source_branch_id, target_branch_id, reference_code, notes, items: [{ product_id, source_location_id, target_location_id, quantity }] }`. Descuenta en origen e incrementa en destino dentro de una sola transacción ACID. |
 | `GET` | `/api/transfers` | `admin`, `almacen` | Lista paginada de transferencias con flujo de estados (`?status=`, `?logistic_status=`, `?source_branch_id=`, `?target_branch_id=`, `?search=`). |
@@ -100,9 +102,13 @@ Este documento define el contrato inmutable de comunicación entre `backend` (La
 | Método | Ruta | Roles Permitidos | Descripción y Payload Clave |
 | :--- | :--- | :--- | :--- |
 | `GET` | `/api/alerts/low-stock` | `admin`, `almacen`, `ventas` | Lista de componentes cuyo stock actual es menor o igual a `min_stock` (stock de seguridad), filtrable por `?branch_id=` y `?severity=critical|warning`. |
-| `GET` | `/api/reports/dashboard-summary` | `admin` | KPIs para el panel de control gerencial: total de SKU activos, valorización total del inventario, conteo de alertas de quiebre de stock, movimientos del día/semana y sucursales operativas. |
-| `GET` | `/api/reports/rotation` | `admin` | Métricas de rotación de inventario (clasificación ABC / componentes de mayor y menor movimiento) en un rango `?date_from=&date_to=&branch_id=`. |
+| `GET` | `/api/reports/dashboard-summary` | `admin` | KPIs para el panel de control gerencial: SKU activos, valorización total, alertas, movimientos, `stock_health_rate`, `critical_stockout_alerts`, `value_by_branch` y `value_by_category`. |
+| `GET` | `/api/reports/rotation` | `admin` | Métricas globales de rotación y clasificación ABC (`?criterion=value|quantity&date_from=&date_to=&branch_id=`), incluyendo `total_value`, `abc_class`, `cumulative_percent`, `control_policy` y `meta.abc_summary` con `pareto_top`. |
 | `GET` | `/api/reports/kardex/{product}` | `admin`, `almacen` | Historial cronológico (Kardex) de entradas, salidas, traslados y saldo resultante de un producto (`?branch_id=`, `?date_from=`, `?date_to=`). |
+| `GET` | `/api/reports/export/inventory` | `admin`, `almacen`, `ventas` | Exportación CSV UTF-8 BOM de existencias por sucursal y ubicación (`?branch_id=&category_id=&q=&only_available=`). |
+| `GET` | `/api/reports/export/alerts` | `admin`, `almacen`, `ventas` | Exportación CSV UTF-8 BOM de alertas de bajo stock (`?branch_id=&severity=`). |
+| `GET` | `/api/reports/export/kardex/{product}` | `admin`, `almacen` | Exportación CSV UTF-8 BOM del Kardex de un producto (`?branch_id=&date_from=&date_to=`). |
+| `GET` | `/api/reports/export/rotation` | `admin` | Exportación CSV UTF-8 BOM del reporte de rotación y modelo ABC (`?criterion=&branch_id=&date_from=&date_to=`). |
 
 ---
 
